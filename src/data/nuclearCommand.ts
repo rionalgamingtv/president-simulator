@@ -19,7 +19,30 @@ export interface NuclearStrikeProfile {
   label: string;
   delivery: string;
   yieldLabel: string;
+  yieldKt: number;
   description: string;
+}
+
+export interface NuclearWorldReaction {
+  actor: string;
+  region: string;
+  stance:
+    | 'Emergency Condemnation'
+    | 'Nuclear Alert Raised'
+    | 'Sanctions & Diplomatic Severance'
+    | 'Alliance Crisis Session'
+    | 'Humanitarian Mobilization';
+  statement: string;
+}
+
+export interface NuclearDevastationReport {
+  blastYield: string;
+  impactSummary: string;
+  estimatedCasualties: string;
+  displacedPopulation: string;
+  infrastructureDamage: string;
+  falloutZone: string;
+  marketShock: string;
 }
 
 export interface NuclearStrikeRecord {
@@ -55,6 +78,10 @@ export interface NuclearStrikeRecord {
   };
   blocDeltas: Partial<VoterBlocs>;
   mediaHeadline: NewsHeadlineItem;
+  nuclearYield: number;
+  devastationReport?: NuclearDevastationReport | null;
+  worldReactions?: NuclearWorldReaction[];
+  devastationNewsReports?: NewsHeadlineItem[];
 }
 
 export const US_STATES: UsStateTarget[] = [
@@ -151,6 +178,7 @@ export const NUCLEAR_STRIKE_PROFILES: NuclearStrikeProfile[] = [
     label: 'Tactical Low-Yield Strike',
     delivery: 'B61-12 Precision Gravity / Cruise',
     yieldLabel: '50 kt',
+    yieldKt: 50,
     description:
       'Localized tactical warhead targeting hardened military installations or command bunkers.',
   },
@@ -159,6 +187,7 @@ export const NUCLEAR_STRIKE_PROFILES: NuclearStrikeProfile[] = [
     label: 'Strategic ICBM / SLBM Salvo',
     delivery: 'Minuteman III / Trident II D5',
     yieldLabel: '475 kt',
+    yieldKt: 475,
     description:
       'High-yield strategic warhead strike on major military-industrial infrastructure.',
   },
@@ -167,10 +196,68 @@ export const NUCLEAR_STRIKE_PROFILES: NuclearStrikeProfile[] = [
     label: 'Full Nuclear Triad First Strike',
     delivery: 'ICBM + SLBM + B-2 / B-21 Wings',
     yieldLabel: 'Multi-Megaton',
+    yieldKt: 3500,
     description:
       'Maximum strategic nuclear exchange posture targeting broad command, missile, and population centers.',
   },
 ];
+
+export interface NuclearYieldRippleProfile {
+  yieldKt: number;
+  yieldDisplay: string;
+  intensity: number; // normalized 0.18..1.0 based on nuclearYield
+  maxRadius: number;
+  ringCount: number;
+  durationSec: number;
+  strokeWidth: number;
+  glowOpacity: number;
+}
+
+export function getNuclearYieldRippleProfile(
+  strike: Pick<NuclearStrikeRecord, 'profileId'> & { nuclearYield?: number },
+  category: NuclearTargetCategory
+): NuclearYieldRippleProfile {
+  const fallbackYield =
+    strike.profileId === 'tactical'
+      ? 50
+      : strike.profileId === 'strategic'
+      ? 475
+      : 3500;
+  const yieldKt = Math.max(
+    10,
+    typeof strike.nuclearYield === 'number' && Number.isFinite(strike.nuclearYield)
+      ? strike.nuclearYield
+      : fallbackYield
+  );
+
+  // Logarithmic normalization across 20 kt -> 5000 kt
+  const minLog = Math.log10(20);
+  const maxLog = Math.log10(5000);
+  const rawNorm = (Math.log10(yieldKt) - minLog) / (maxLog - minLog);
+  const intensity = Math.max(0.18, Math.min(1, rawNorm));
+
+  const baseRadius = 32 + intensity * 84;
+  const maxRadius = Math.round(
+    category === 'state' ? baseRadius * 1.16 : baseRadius
+  );
+  const ringCount = 2 + Math.round(intensity * 4);
+  const durationSec = Number((3.15 - intensity * 1.55).toFixed(2));
+  const strokeWidth = Number((1.3 + intensity * 2.1).toFixed(2));
+  const glowOpacity = Number((0.46 + intensity * 0.5).toFixed(2));
+  const yieldDisplay =
+    yieldKt >= 1000 ? `${(yieldKt / 1000).toFixed(1)} MT` : `${yieldKt} kt`;
+
+  return {
+    yieldKt,
+    yieldDisplay,
+    intensity,
+    maxRadius,
+    ringCount,
+    durationSec,
+    strokeWidth,
+    glowOpacity,
+  };
+}
 
 function clampNum(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
@@ -262,6 +349,225 @@ export function previewCongressNuclearVote(params: {
   };
 }
 
+function buildSuccessfulStrikePostImpact(params: {
+  currentMonth: number;
+  targetCategory: NuclearTargetCategory;
+  targetName: string;
+  profile: NuclearStrikeProfile;
+  timestamp: number;
+}): {
+  devastationReport: NuclearDevastationReport;
+  worldReactions: NuclearWorldReaction[];
+  devastationNewsReports: NewsHeadlineItem[];
+} {
+  const { currentMonth, targetCategory, targetName, profile, timestamp } =
+    params;
+  const lower = targetName.toLowerCase();
+  const isState = targetCategory === 'state';
+  const isRussia = lower.includes('russia');
+  const isChina = lower.includes('china');
+  const isNatoOrWesternAlly = [
+    'united kingdom',
+    'uk',
+    'france',
+    'germany',
+    'canada',
+    'japan',
+    'south korea',
+    'ukraine',
+    'poland',
+    'italy',
+  ].some((k) => lower.includes(k));
+  const isMiddleEast = ['iran', 'syria', 'saudi', 'iraq', 'israel'].some((k) =>
+    lower.includes(k)
+  );
+
+  const scale =
+    profile.id === 'tactical'
+      ? {
+          casualties: isState
+            ? '35,000 – 90,000 dead & injured'
+            : '28,000 – 75,000 dead & injured',
+          displaced: isState
+            ? '450,000+ domestic evacuees'
+            : '320,000+ civilians fleeing impact sector',
+          infra:
+            'Targeted command complexes, airfields, and local power substations obliterated within a 6 km blast ring; regional telecom blacked out.',
+          fallout:
+            'Localized radioactive plume extending 45 km downwind; emergency shelter-in-place and potassium iodide distribution ordered.',
+          market:
+            'S&P 500 -7.4% · Brent Crude +$26/bbl · Treasury safe-haven spike',
+          impactSummary: `Thermal flash and shockwave from the ${profile.yieldLabel} detonation leveled targeted sectors in ${targetName}, severing regional power and leaving a radioactive burn scar visible from orbit.`,
+        }
+      : profile.id === 'strategic'
+      ? {
+          casualties: isState
+            ? '310,000 – 680,000 dead & critically burned'
+            : '260,000 – 590,000 dead & critically burned',
+          displaced: isState
+            ? '2.8 million+ displaced across neighboring states'
+            : '2.1 million+ refugees flooding regional borders',
+          infra:
+            'High-altitude EMP & overpressure collapsed regional electrical grids, rail hubs, water treatment plants, and industrial corridors across a 22 km radius.',
+          fallout:
+            'Severe fallout corridor stretching 160+ km; contaminated watersheds and crop zones declared uninhabitable exclusion sectors.',
+          market:
+            'Global circuit breakers tripped (-15.2%) · Energy & gold surge · Airspace shut across hemisphere',
+          impactSummary: `Strategic ${profile.yieldLabel} warheads detonated over ${targetName}, collapsing the regional grid, overwhelming burn units within hours, and sending a towering mushroom cloud into the upper troposphere.`,
+        }
+      : {
+          casualties: isState
+            ? '2.4 million+ dead; millions with acute radiation trauma'
+            : '3.1 million+ dead; catastrophic mass-casualty collapse',
+          displaced: isState
+            ? '14 million+ fleeing fallout zones; nationwide shelter breakdown'
+            : '18 million+ displaced; total breakdown of civil administration',
+          infra:
+            'Multi-megaton detonations erased major urban, port, energy, and telecom networks; nationwide grid dark and medical supply chains severed.',
+          fallout:
+            'Continental-scale radioactive fallout drift and stratospheric soot plumes triggering global agricultural & nuclear-winter alerts.',
+          market:
+            'NYSE, London & Tokyo exchanges suspended · Global trade & maritime shipping frozen',
+          impactSummary: `Full Nuclear Triad multi-megaton strikes reduced strategic and urban corridors across ${targetName} to glowing ash, igniting miles-wide firestorms and severing national communications.`,
+        };
+
+  const devastationReport: NuclearDevastationReport = {
+    blastYield: `${profile.yieldLabel} (${profile.delivery})`,
+    impactSummary: scale.impactSummary,
+    estimatedCasualties: scale.casualties,
+    displacedPopulation: scale.displaced,
+    infrastructureDamage: scale.infra,
+    falloutZone: scale.fallout,
+    marketShock: scale.market,
+  };
+
+  const worldReactions: NuclearWorldReaction[] = isState
+    ? [
+        {
+          actor: 'United Nations Security Council',
+          region: 'New York / Geneva',
+          stance: 'Emergency Condemnation',
+          statement: `Convened an unprecedented emergency session after the United States detonated a nuclear weapon on its own territory in ${targetName}, ordering immediate IAEA radiation monitoring and humanitarian airlifts.`,
+        },
+        {
+          actor: 'NATO & European Allies',
+          region: 'Brussels / London / Paris',
+          stance: 'Alliance Crisis Session',
+          statement: `Allied ambassadors froze joint command sharing and issued an emergency communiqué expressing "grave alarm over catastrophic command breakdown inside Washington" following the strike on ${targetName}.`,
+        },
+        {
+          actor: 'Moscow & Beijing Strategic Commands',
+          region: 'Russia / China',
+          stance: 'Nuclear Alert Raised',
+          statement: `Both nuclear powers elevated strategic missile forces to maximum launch-on-warning readiness while ordering immediate evacuation of diplomatic compounds across North America.`,
+        },
+        {
+          actor: 'Canada & Mexico Border Authorities',
+          region: 'North America',
+          stance: 'Humanitarian Mobilization',
+          statement: `Sealed non-essential crossings and mobilized radiation-screening corridors as fallout advisories and millions of displaced residents surge away from ${targetName}.`,
+        },
+        {
+          actor: 'FEMA, Red Cross & WHO Emergency Desk',
+          region: 'National / Geneva',
+          stance: 'Humanitarian Mobilization',
+          statement: `Declared a Tier-1 radiological disaster across ${targetName}; trauma and burn centers across surrounding states are completely overwhelmed with severe shortages of blood and decontamination gear.`,
+        },
+      ]
+    : [
+        {
+          actor: 'United Nations Security Council',
+          region: 'New York / Geneva',
+          stance: 'Emergency Condemnation',
+          statement: `Secretary-General condemned the breaking of the 80-year nuclear taboo in ${targetName} as "an irreversible abyss for humanity," demanding an immediate halt to all strategic launches.`,
+        },
+        {
+          actor: isNatoOrWesternAlly
+            ? 'NATO & G7 Capitals'
+            : 'European Union & Allied Capitals',
+          region: 'Brussels / London / Tokyo',
+          stance: isNatoOrWesternAlly
+            ? 'Sanctions & Diplomatic Severance'
+            : 'Alliance Crisis Session',
+          statement: isNatoOrWesternAlly
+            ? `Shocked allied governments recalled ambassadors from Washington, closed airspace to U.S. military flights, and severed intelligence ties after nuclear warheads struck ${targetName}.`
+            : `Allied capitals placed civil defense sirens on standby, convened emergency Article 4 consultations, and publicly distanced themselves from Washington's nuclear escalation against ${targetName}.`,
+        },
+        {
+          actor: isRussia
+            ? 'Russian Strategic Rocket Forces & Beijing'
+            : isChina
+            ? 'PLA Rocket Force & Kremlin'
+            : 'Moscow & Beijing Strategic Commands',
+          region: 'Eurasia / Indo-Pacific',
+          stance: 'Nuclear Alert Raised',
+          statement:
+            isRussia || isChina
+              ? `Surviving command nodes in ${targetName} dispersed mobile ICBM brigades and warned of immediate retaliatory trajectories as rival nuclear powers went to full combat alert.`
+              : `Russia and China raised strategic nuclear readiness to maximum combat alert, denounced Washington's strike on ${targetName}, and moved naval and missile units to forward dispersal.`,
+        },
+        {
+          actor: isMiddleEast
+            ? 'Arab League & Gulf Energy Council'
+            : 'Regional Neighbors & Maritime Authorities',
+          region: isMiddleEast ? 'Middle East & Persian Gulf' : 'Neighboring States',
+          stance: 'Sanctions & Diplomatic Severance',
+          statement: `Neighboring nations closed civilian airspace, halted maritime shipping lanes, and issued emergency radiation shelter directives as seismic and fallout sensors spiked near ${targetName}.`,
+        },
+        {
+          actor: 'ICRC & World Health Organization',
+          region: 'Geneva / Field Hospitals',
+          stance: 'Humanitarian Mobilization',
+          statement: `Satellite thermal imagery confirms catastrophic urban and infrastructure destruction in ${targetName}; international relief convoys cannot safely enter central blast zones due to extreme radiation levels.`,
+        },
+      ];
+
+  const devastationNewsReports: NewsHeadlineItem[] = [
+    {
+      id: `news-nuke-dev-${currentMonth}-${timestamp}-1`,
+      month: currentMonth,
+      outlet: 'Associated Wire',
+      category: isState ? 'domestic' : 'foreign',
+      headline: `Satellite Imagery Reveals Miles-Wide Burn Scar After Nuclear Detonation in ${targetName}`,
+      summary: `Blinding thermal flashes and shockwaves obliterated major structures across ${targetName} (${profile.yieldLabel}). Power grids, cellular towers, and airport radar went dark within seconds of impact, leaving ${scale.casualties}.`,
+      tone: 'critical',
+    },
+    {
+      id: `news-nuke-dev-${currentMonth}-${timestamp}-2`,
+      month: currentMonth,
+      outlet: 'Global Broadcast Network',
+      category: 'defense',
+      headline: `Hospitals Overwhelmed and Highways Gridlocked as Fallout Plume Drifts Beyond ${targetName}`,
+      summary: `Emergency responders report ${scale.displaced} amid acute burn-unit overload and radiation advisories. ${scale.fallout}`,
+      tone: 'critical',
+    },
+    {
+      id: `news-nuke-dev-${currentMonth}-${timestamp}-3`,
+      month: currentMonth,
+      outlet: 'Financial Chronicle',
+      category: 'economy',
+      headline: `Global Markets Reel After ${targetName} Nuclear Strike: ${scale.market.split('·')[0].trim()}`,
+      summary: `${scale.market}. Major insurers invoked nuclear war exclusions, air freight corridors suspended operations, and central banks called emergency liquidity sessions.`,
+      tone: 'critical',
+    },
+    {
+      id: `news-nuke-dev-${currentMonth}-${timestamp}-4`,
+      month: currentMonth,
+      outlet: 'Geneva Diplomatic Wire',
+      category: 'foreign',
+      headline: `UN Condemns ${targetName} Nuclear Strike as Rival Powers Raise Strategic Launch Alerts`,
+      summary: `Emergency diplomats in New York, Brussels, Moscow, and Beijing scrambled onto crisis hotlines while civil defense ministries issued radiation guidance across neighboring regions.`,
+      tone: 'critical',
+    },
+  ];
+
+  return {
+    devastationReport,
+    worldReactions,
+    devastationNewsReports,
+  };
+}
+
 export function evaluateNuclearStrike(params: {
   currentMonth: number;
   targetCategory: NuclearTargetCategory;
@@ -281,10 +587,13 @@ export function evaluateNuclearStrike(params: {
     military,
   } = params;
 
-  const cleanTarget = targetName.trim() || (targetCategory === 'state' ? 'California' : 'North Korea');
+  const cleanTarget =
+    targetName.trim() ||
+    (targetCategory === 'state' ? 'California' : 'North Korea');
   const profile =
     NUCLEAR_STRIKE_PROFILES.find((p) => p.id === profileId) ||
     NUCLEAR_STRIKE_PROFILES[0];
+  const timestamp = Date.now();
 
   const severityMult =
     profileId === 'tactical' ? 1.0 : profileId === 'strategic' ? 1.35 : 1.75;
@@ -312,7 +621,7 @@ export function evaluateNuclearStrike(params: {
           : `Capitol Hill voted down the nuclear authorization request targeting ${cleanTarget} (${vote.senateYea}-${vote.senateNay} Senate, ${vote.houseYea}-${vote.houseNay} House), halting launch execution at STRATCOM.`;
 
       return {
-        id: `nuke-${currentMonth}-${Date.now()}`,
+        id: `nuke-${currentMonth}-${timestamp}`,
         month: currentMonth,
         targetCategory,
         targetName: cleanTarget,
@@ -332,8 +641,7 @@ export function evaluateNuclearStrike(params: {
           targetCategory === 'state'
             ? `Using nuclear weapons on American soil in ${cleanTarget} is unthinkable and unconstitutional—Congress has stopped this order cold.`
             : `Both chambers refuse to hand over a blank check for nuclear escalation against ${cleanTarget} while diplomatic and conventional deterrence remain.`,
-        oppositionLeaderQuote:
-          `Even requesting nuclear authorization against ${cleanTarget} raises urgent questions about command judgment inside the White House.`,
+        oppositionLeaderQuote: `Even requesting nuclear authorization against ${cleanTarget} raises urgent questions about command judgment inside the White House.`,
         cabinetLoyaltyDelta: targetCategory === 'state' ? -12 : -5,
         metricDeltas: {
           approval: approvalDrop,
@@ -350,7 +658,7 @@ export function evaluateNuclearStrike(params: {
           techFinance: -4,
         },
         mediaHeadline: {
-          id: `news-nuke-blk-${Date.now()}`,
+          id: `news-nuke-blk-${timestamp}`,
           month: currentMonth,
           outlet: 'Capitol Dispatch',
           category: 'defense',
@@ -358,6 +666,10 @@ export function evaluateNuclearStrike(params: {
           summary,
           tone: 'critical',
         },
+        nuclearYield: profile.yieldKt,
+        devastationReport: null,
+        worldReactions: [],
+        devastationNewsReports: [],
       };
     }
 
@@ -371,9 +683,16 @@ export function evaluateNuclearStrike(params: {
 
     const headline = `Congress Authorizes ${profile.label} Against ${cleanTarget}`;
     const summary = `Following an emergency closed-door vote (${vote.senateYea}-${vote.senateNay} Senate, ${vote.houseYea}-${vote.houseNay} House), U.S. Strategic Command executed a ${profile.label} against ${cleanTarget}, triggering DEFCON 1 alert and global market turmoil.`;
+    const postImpact = buildSuccessfulStrikePostImpact({
+      currentMonth,
+      targetCategory,
+      targetName: cleanTarget,
+      profile,
+      timestamp,
+    });
 
     return {
-      id: `nuke-${currentMonth}-${Date.now()}`,
+      id: `nuke-${currentMonth}-${timestamp}`,
       month: currentMonth,
       targetCategory,
       targetName: cleanTarget,
@@ -408,7 +727,7 @@ export function evaluateNuclearStrike(params: {
         workingClass: -Math.round(5 * severityMult),
       },
       mediaHeadline: {
-        id: `news-nuke-auth-${Date.now()}`,
+        id: `news-nuke-auth-${timestamp}`,
         month: currentMonth,
         outlet: 'Global Wire',
         category: 'defense',
@@ -416,6 +735,8 @@ export function evaluateNuclearStrike(params: {
         summary,
         tone: 'critical',
       },
+      nuclearYield: profile.yieldKt,
+      ...postImpact,
     };
   }
 
@@ -423,9 +744,16 @@ export function evaluateNuclearStrike(params: {
   if (targetCategory === 'state') {
     const headline = `UNILATERAL NUCLEAR STRIKE ON ${cleanTarget.toUpperCase()} WITHOUT CONGRESSIONAL APPROVAL`;
     const summary = `Bypassing Congress entirely, the White House transmitted unilateral nuclear launch codes targeting ${cleanTarget} (${profile.label}). Global markets crashed, NATO convened emergency sessions, and Capitol Hill initiated immediate impeachment proceedings.`;
+    const postImpact = buildSuccessfulStrikePostImpact({
+      currentMonth,
+      targetCategory: 'state',
+      targetName: cleanTarget,
+      profile,
+      timestamp,
+    });
 
     return {
-      id: `nuke-${currentMonth}-${Date.now()}`,
+      id: `nuke-${currentMonth}-${timestamp}`,
       month: currentMonth,
       targetCategory: 'state',
       targetName: cleanTarget,
@@ -460,7 +788,7 @@ export function evaluateNuclearStrike(params: {
         youngVoters: -30,
       },
       mediaHeadline: {
-        id: `news-nuke-dom-${Date.now()}`,
+        id: `news-nuke-dom-${timestamp}`,
         month: currentMonth,
         outlet: 'Associated Wire',
         category: 'politics',
@@ -468,6 +796,8 @@ export function evaluateNuclearStrike(params: {
         summary,
         tone: 'critical',
       },
+      nuclearYield: profile.yieldKt,
+      ...postImpact,
     };
   }
 
@@ -481,9 +811,16 @@ export function evaluateNuclearStrike(params: {
 
   const headline = `President Launches Unilateral ${profile.label} on ${cleanTarget} Without Congress`;
   const summary = `Exercising sole nuclear launch authority with Congressional approval bypassed, the White House struck ${cleanTarget} (${profile.yieldLabel}). DEFCON shifted to Level 1 as Capitol Hill erupts over the War Powers bypass.`;
+  const postImpact = buildSuccessfulStrikePostImpact({
+    currentMonth,
+    targetCategory: 'country',
+    targetName: cleanTarget,
+    profile,
+    timestamp,
+  });
 
   return {
-    id: `nuke-${currentMonth}-${Date.now()}`,
+    id: `nuke-${currentMonth}-${timestamp}`,
     month: currentMonth,
     targetCategory: 'country',
     targetName: cleanTarget,
@@ -518,7 +855,7 @@ export function evaluateNuclearStrike(params: {
       workingClass: -Math.round(7 * severityMult),
     },
     mediaHeadline: {
-      id: `news-nuke-uni-${Date.now()}`,
+      id: `news-nuke-uni-${timestamp}`,
       month: currentMonth,
       outlet: 'Global Wire',
       category: 'defense',
@@ -526,5 +863,8 @@ export function evaluateNuclearStrike(params: {
       summary,
       tone: 'critical',
     },
+    nuclearYield: profile.yieldKt,
+    ...postImpact,
   };
 }
+

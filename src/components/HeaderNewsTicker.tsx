@@ -28,7 +28,7 @@ interface DeskHeadlineSnippet {
 const HISTORICAL_ARCHIVE_SNIPPETS: DeskHeadlineSnippet[] = [
   {
     id: 'arch-1972',
-    tag: '1972 ARCHIVE · AP WIRE',
+    tag: '1972 · AP Wire',
     headline: 'Nixon Arrives in Beijing for Historic Talks',
     snippet: 'Diplomats weigh strategic realignment and arms control.',
     tone: 'neutral',
@@ -36,7 +36,7 @@ const HISTORICAL_ARCHIVE_SNIPPETS: DeskHeadlineSnippet[] = [
   },
   {
     id: 'arch-1981',
-    tag: '1981 ARCHIVE · WSJ DESK',
+    tag: '1981 · WSJ Desk',
     headline: 'White House Pushes Sweeping Tax & Monetary Tightening',
     snippet: 'Treasury and Fed coordinate to break stagflation.',
     tone: 'neutral',
@@ -44,7 +44,7 @@ const HISTORICAL_ARCHIVE_SNIPPETS: DeskHeadlineSnippet[] = [
   },
   {
     id: 'arch-1993',
-    tag: '1993 ARCHIVE · WASHINGTON CHRONICLE',
+    tag: '1993 · Washington Chronicle',
     headline: 'Trade Accord & Deficit Reduction Package Clear Congress',
     snippet: 'Markets rally as bipartisan coalition backs budget framework.',
     tone: 'positive',
@@ -52,7 +52,7 @@ const HISTORICAL_ARCHIVE_SNIPPETS: DeskHeadlineSnippet[] = [
   },
   {
     id: 'arch-2009',
-    tag: '2009 ARCHIVE · REUTERS',
+    tag: '2009 · Reuters',
     headline: 'Emergency Stimulus & Bank Stress Tests Launched',
     snippet: 'Administration races to stabilize credit and manufacturing.',
     tone: 'neutral',
@@ -60,7 +60,7 @@ const HISTORICAL_ARCHIVE_SNIPPETS: DeskHeadlineSnippet[] = [
   },
   {
     id: 'arch-2020',
-    tag: '2020 ARCHIVE · CAPITOL WIRE',
+    tag: '2020 · Capitol Wire',
     headline: 'Bipartisan Relief Bill Advances Amid Supply Shock',
     snippet: 'Treasury deploys emergency liquidity across main street.',
     tone: 'critical',
@@ -68,7 +68,7 @@ const HISTORICAL_ARCHIVE_SNIPPETS: DeskHeadlineSnippet[] = [
   },
 ];
 
-function trimSnippet(text: string, maxLen = 78): string {
+function trimSnippet(text: string, maxLen = 74): string {
   const clean = text.trim().replace(/\s+/g, ' ');
   if (!clean) return '';
   if (clean.length <= maxLen) return clean;
@@ -92,7 +92,6 @@ export const HeaderNewsTicker: React.FC<HeaderNewsTickerProps> = ({
     const combined: DeskHeadlineSnippet[] = [];
     const seenHeadlines = new Set<string>();
 
-    // Lead with the newest breaking wire headlines so every player action appears immediately
     const recentWire = [...newsFeed].slice(-10).reverse();
     for (const item of recentWire) {
       const headline = item.headline.trim();
@@ -102,7 +101,7 @@ export const HeaderNewsTicker: React.FC<HeaderNewsTickerProps> = ({
       const cal = formatMonthCalendar(item.month, startingYear);
       combined.push({
         id: item.id,
-        tag: `${cal.shortDate.toUpperCase()} · ${item.outlet.toUpperCase()}`,
+        tag: `${cal.shortDate} · ${item.outlet}`,
         headline,
         snippet: trimSnippet(item.summary),
         tone: item.tone,
@@ -110,7 +109,6 @@ export const HeaderNewsTicker: React.FC<HeaderNewsTickerProps> = ({
       });
     }
 
-    // Fill remaining ticker slots with recent monthly front-page history headlines
     const recentHistory = [...history].slice(-6).reverse();
     for (const entry of recentHistory) {
       const headline = entry.outcome.newspaperHeadline.trim();
@@ -123,7 +121,7 @@ export const HeaderNewsTicker: React.FC<HeaderNewsTickerProps> = ({
       );
       combined.push({
         id: `hist-m${entry.month}`,
-        tag: `${cal.shortDate.toUpperCase()} · ${entry.outcome.newspaperOutlet.toUpperCase()}`,
+        tag: `${cal.shortDate} · ${entry.outcome.newspaperOutlet}`,
         headline,
         snippet,
         tone:
@@ -148,20 +146,16 @@ export const HeaderNewsTicker: React.FC<HeaderNewsTickerProps> = ({
   return (
     <div
       aria-label="Active news desk headline ticker"
-      className="border-t border-stone-200 bg-[#0F1C2E] text-stone-100"
+      className="border-t border-[#E4DFD5] bg-[#0F1F38] text-stone-100"
     >
-      <div className="mx-auto flex max-w-[1320px] items-center">
-        <div className="flex items-center gap-2 border-r border-white/15 bg-[#0A1320] px-4 py-1.5 shrink-0">
-          <span className="relative flex h-2 w-2" aria-hidden="true">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
-          </span>
+      <div className="mx-auto flex max-w-[1340px] items-center">
+        <div className="flex items-center gap-2 border-r border-white/15 bg-[#0A1629] px-4 py-1.5 shrink-0">
           <Newspaper
-            className="h-3.5 w-3.5 text-[#E3B857]"
+            className="h-3.5 w-3.5 text-[#D4A84B]"
             aria-hidden="true"
           />
-          <span className="font-mono-num text-[10px] font-bold uppercase tracking-wider text-[#E3B857] whitespace-nowrap">
-            News Desk
+          <span className="font-mono-num text-[11px] font-semibold tracking-wide text-[#E7C675] whitespace-nowrap">
+            Press Wire
           </span>
         </div>
 
@@ -170,7 +164,7 @@ export const HeaderNewsTicker: React.FC<HeaderNewsTickerProps> = ({
           aria-live="off"
         >
           <div
-            className={`animate-ticker flex w-max items-center gap-6 px-4 ${
+            className={`animate-ticker flex w-max items-center gap-7 px-4 ${
               isPaused ? 'ticker-paused' : ''
             }`}
           >
@@ -189,24 +183,27 @@ export const HeaderNewsTicker: React.FC<HeaderNewsTickerProps> = ({
                 }`}
               >
                 <span
-                  className={`font-mono-num font-bold ${
+                  className={`font-mono-num font-semibold ${
                     item.tone === 'critical'
                       ? 'text-red-300'
                       : item.tone === 'positive'
                       ? 'text-emerald-300'
-                      : 'text-[#E3B857]'
+                      : 'text-[#E7C675]'
                   }`}
                 >
-                  [{item.tag}]
+                  {item.tag}
+                </span>
+                <span className="text-white/35" aria-hidden="true">
+                  ·
                 </span>
                 <span className="font-semibold text-white">
                   {item.headline}
                 </span>
                 {item.snippet && (
-                  <span className="text-stone-300">— {item.snippet}</span>
+                  <span className="text-slate-300">— {item.snippet}</span>
                 )}
-                <span className="pl-2 text-white/25" aria-hidden="true">
-                  •
+                <span className="pl-3 text-white/20" aria-hidden="true">
+                  /
                 </span>
               </button>
             ))}
@@ -217,16 +214,16 @@ export const HeaderNewsTicker: React.FC<HeaderNewsTickerProps> = ({
           type="button"
           onClick={() => setIsPaused((p) => !p)}
           aria-label={isPaused ? 'Resume news desk ticker' : 'Pause news desk ticker'}
-          className="flex items-center gap-1 border-l border-white/15 bg-[#0A1320] px-3 py-1.5 text-[10px] font-semibold text-stone-300 hover:bg-[#162740] hover:text-white whitespace-nowrap shrink-0"
+          className="flex items-center gap-1.5 border-l border-white/15 bg-[#0A1629] px-3.5 py-1.5 text-[11px] font-medium text-slate-300 hover:bg-[#172B4D] hover:text-white whitespace-nowrap shrink-0 transition-colors"
         >
           {isPaused ? (
             <>
-              <Play className="h-3 w-3 text-[#E3B857]" aria-hidden="true" />
+              <Play className="h-3 w-3 text-[#E7C675]" aria-hidden="true" />
               <span>Play</span>
             </>
           ) : (
             <>
-              <Pause className="h-3 w-3 text-[#E3B857]" aria-hidden="true" />
+              <Pause className="h-3 w-3 text-[#E7C675]" aria-hidden="true" />
               <span>Pause</span>
             </>
           )}

@@ -367,7 +367,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
   const narrowSenate = metrics.senateSeats <= 50 || metrics.congressSupport < 46;
 
   return (
-    <main className="mx-auto max-w-[1320px] px-6 py-7 space-y-6">
+    <main className="mx-auto max-w-[1340px] px-4 sm:px-6 py-7 space-y-6">
       {/* Breaking Dismissal Fallout Banner */}
       {latestDismissalResult && (
         <section
@@ -549,20 +549,20 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
       )}
 
       {/* Vice President Spotlight */}
-      <section className="rounded-xl border border-stone-200 bg-white p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-200 pb-4">
+      <section className="rounded-xl border border-[#E4DFD5] bg-white p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EFECE4] pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <p className="text-xs font-medium text-stone-500">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
                 Office of the Vice President · President of the Senate
               </p>
               {isVpVacant && (
-                <span className="rounded border border-red-200 bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">
-                  25th Amendment Vacancy
+                <span className="text-[11px] font-semibold text-red-700">
+                  · 25th Amendment Vacancy
                 </span>
               )}
             </div>
-            <h2 className="mt-1 font-display text-2xl font-semibold text-[#132238]">
+            <h2 className="mt-1 font-display text-2xl font-bold text-[#0F1F38]">
               {isVpVacant
                 ? vicePresident.name
                 : `Vice President ${vicePresident.name}`}
@@ -576,22 +576,22 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
           <div className="flex items-center gap-6 text-xs">
             <div>
               <span className="block text-stone-500">Administration Loyalty</span>
-              <span className="font-mono-num text-lg font-semibold text-stone-900">
+              <span className="font-mono-num text-lg font-bold text-[#0F1F38]">
                 {vicePresident.loyalty}%
               </span>
             </div>
             <div>
               <span className="block text-stone-500">National Favorability</span>
-              <span className="font-mono-num text-lg font-semibold text-stone-900">
+              <span className="font-mono-num text-lg font-bold text-[#0F1F38]">
                 {vicePresident.popularity}%
               </span>
             </div>
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-stone-200 bg-stone-50 p-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-[#EFECE4] bg-[#FAF8F4] p-4">
           <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold text-stone-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Vice Presidential Counsel &amp; Senate Whip Note
             </p>
             <p className="mt-1 text-sm leading-relaxed text-stone-800">
@@ -837,36 +837,36 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
       )}
 
       {/* Cabinet & Senior White House Advisors */}
-      <section className="rounded-xl border border-stone-200 bg-white p-6">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-4">
+      <section className="rounded-xl border border-[#E4DFD5] bg-white p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EFECE4] pb-4">
           <div>
-            <p className="text-xs font-medium text-stone-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
               Executive Branch Leadership · 1-on-1 Cabinet Harmony, Dismissal &amp; Nominations
             </p>
-            <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
+            <h2 className="mt-1 font-display text-2xl font-bold text-[#0F1F38]">
               Cabinet &amp; Senior White House Advisors
             </h2>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4 rounded-lg border border-stone-200 bg-stone-50 px-4 py-2 text-xs">
+          <div className="flex flex-wrap items-center gap-4 rounded-lg border border-[#EFECE4] bg-[#FAF8F4] px-4 py-2 text-xs">
             <div className="flex items-center gap-1.5 text-stone-700">
-              <Landmark className="h-3.5 w-3.5 text-[#132238]" aria-hidden="true" />
+              <Landmark className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
               <span>Senate Coalition:</span>
-              <span className="font-mono-num font-bold text-stone-900">
+              <span className="font-mono-num font-bold text-[#0F1F38]">
                 {metrics.senateSeats} / 100
               </span>
             </div>
             <span className="text-stone-300" aria-hidden="true">|</span>
             <div className="text-stone-700">
               <span>House:</span>{' '}
-              <span className="font-mono-num font-bold text-stone-900">
+              <span className="font-mono-num font-bold text-[#0F1F38]">
                 {metrics.houseSeats} / 435
               </span>
             </div>
             <span className="text-stone-300" aria-hidden="true">|</span>
             <div className="text-stone-700">
               <span>Congress Support:</span>{' '}
-              <span className="font-mono-num font-bold text-stone-900">
+              <span className="font-mono-num font-bold text-[#0F1F38]">
                 {metrics.congressSupport.toFixed(0)}%
               </span>
             </div>
@@ -874,7 +874,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
         </div>
 
         {/* Cabinet Harmony Desk */}
-        <div className="mt-5 rounded-xl border border-stone-200 bg-stone-50 p-4 space-y-3">
+        <div className="mt-5 rounded-xl border border-[#EFECE4] bg-[#FAF8F4] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2.5">
               <Handshake
@@ -1038,10 +1038,10 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
             return (
               <article
                 key={member.id}
-                className="flex flex-col justify-between rounded-xl border border-stone-200 bg-stone-50 p-5 space-y-4"
+                className="flex flex-col justify-between rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] p-5 space-y-4"
               >
                 <div className="space-y-3">
-                  <div className="flex items-start justify-between gap-2 border-b border-stone-200 pb-3">
+                  <div className="flex items-start justify-between gap-2 border-b border-[#EFECE4] pb-3">
                     <div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <p className="text-xs font-medium text-stone-500">
@@ -1073,7 +1073,7 @@ export const CabinetView: React.FC<CabinetViewProps> = ({
                       </div>
                       <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
                         <div
-                          className="h-full bg-[#132238]"
+                          className="h-full bg-[#0F1F38]"
                           style={{ width: `${member.loyalty}%` }}
                         />
                       </div>

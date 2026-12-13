@@ -5,12 +5,17 @@
     --font-display: 'Fraunces', Georgia, serif;
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --exec-paper: #F5F2EB;
+    --exec-surface: #FFFFFF;
+    --exec-navy: #0F1F38;
+    --exec-brass: #A67C2E;
+    --exec-border: #E4DFD5;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #F7F6F2;
-    color: #111827;
+    background-color: var(--exec-paper);
+    color: #15181E;
   }
 
   h1, h2, .font-display {
@@ -39,6 +44,26 @@
 .ticker-container:hover .animate-ticker,
 .animate-ticker.ticker-paused {
   animation-play-state: paused;
+}
+
+@keyframes nuke-ripple {
+  0% {
+    transform: scale(0.08);
+    opacity: 0.92;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.nuke-ripple-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nuke-ripple 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

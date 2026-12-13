@@ -2550,7 +2550,10 @@ export default function App() {
       },
     ]);
 
-    setNewsFeed((prev) => [...prev, result.mediaHeadline]);
+    const strikeHeadlines = result.executed
+      ? [result.mediaHeadline, ...(result.devastationNewsReports || [])]
+      : [result.mediaHeadline];
+    setNewsFeed((prev) => mergeNewsStories(prev, strikeHeadlines));
     playDeskSound(result.executed ? 'alert' : 'stamp', muted);
   };
 
@@ -6579,7 +6582,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-stone-900">
+    <div className="min-h-screen flex flex-col bg-[#F5F2EB] text-stone-900">
       <HeaderBar
         phase={phase}
         activeTab={activeTab}

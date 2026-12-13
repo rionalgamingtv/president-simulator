@@ -323,18 +323,18 @@ export const PolicyArchiveView: React.FC<PolicyArchiveViewProps> = ({
   const gdpNetSinceStart = currentMetrics.gdpGrowth - initialMetrics.gdpGrowth;
 
   return (
-    <main className="mx-auto max-w-[1320px] px-6 py-7 space-y-6">
+    <main className="mx-auto max-w-[1340px] px-4 sm:px-6 py-7 space-y-6">
       {/* Masthead & Strategy Shift Summary */}
-      <section className="rounded-xl border border-stone-200 bg-white p-6 md:p-7 space-y-6">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-200 pb-5">
+      <section className="rounded-xl border border-[#E4DFD5] bg-white p-6 md:p-7 space-y-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EFECE4] pb-5">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
-              <Archive className="h-3.5 w-3.5 text-[#132238]" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
+              <Archive className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
               <span>
                 Chronological Directive Log · {scenarioTitle}
               </span>
             </div>
-            <h1 className="mt-1 font-display text-3xl font-bold text-[#132238]">
+            <h1 className="mt-1 font-display text-3xl font-bold text-[#0F1F38]">
               Policy Archive
             </h1>
             <p className="mt-1 text-sm text-stone-600 max-w-2xl">

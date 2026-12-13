@@ -299,25 +299,25 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
     );
 
   return (
-    <main className="mx-auto max-w-[1320px] px-6 py-7 space-y-6">
+    <main className="mx-auto max-w-[1340px] px-4 sm:px-6 py-7 space-y-6">
       {/* Approval Trends Graph (Recharts) */}
       <section
         aria-label="Approval Trends over presidential term"
-        className="rounded-xl border border-stone-200 bg-white p-6 space-y-5"
+        className="rounded-xl border border-[#E4DFD5] bg-white p-6 space-y-5"
       >
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-200 pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#EFECE4] pb-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
-              <TrendingUp className="h-3.5 w-3.5 text-[#132238]" aria-hidden="true" />
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
+              <TrendingUp className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
               <span>Historical Polling Trajectory · Term Overview</span>
             </div>
-            <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
+            <h2 className="mt-1 font-display text-2xl font-bold text-[#0F1F38]">
               Approval Trends
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-stone-200 bg-stone-50 p-1">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#E4DFD5] bg-[#FAF8F4] p-1">
               {(
                 [
                   { id: 'approval', label: 'Approval Only' },
@@ -330,9 +330,9 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
                   key={m.id}
                   type="button"
                   onClick={() => setChartMode(m.id)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                     chartMode === m.id
-                      ? 'bg-[#132238] text-white'
+                      ? 'bg-[#0F1F38] text-white'
                       : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
@@ -344,13 +344,13 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
         </div>
 
         {/* Term Approval Summary Stats */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <div className="rounded-lg border border-stone-200 bg-stone-50 px-3.5 py-2.5">
-            <span className="block text-[11px] font-medium text-stone-500">
+        <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#EFECE4] rounded-lg border border-[#EFECE4] bg-[#FAF8F4]">
+          <div className="px-4 py-3">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Current Approval
             </span>
             <div className="mt-0.5 flex items-baseline gap-2 font-mono-num">
-              <span className="text-lg font-bold text-[#132238]">
+              <span className="text-lg font-bold text-[#0F1F38]">
                 {metrics.approval.toFixed(1)}%
               </span>
               <span
@@ -368,8 +368,8 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
             </div>
           </div>
 
-          <div className="rounded-lg border border-stone-200 bg-stone-50 px-3.5 py-2.5">
-            <span className="block text-[11px] font-medium text-stone-500">
+          <div className="px-4 py-3">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Term Peak
             </span>
             <div className="mt-0.5 flex items-baseline gap-2 font-mono-num">
@@ -382,8 +382,8 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
             </div>
           </div>
 
-          <div className="rounded-lg border border-stone-200 bg-stone-50 px-3.5 py-2.5">
-            <span className="block text-[11px] font-medium text-stone-500">
+          <div className="px-4 py-3">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Term Low
             </span>
             <div className="mt-0.5 flex items-baseline gap-2 font-mono-num">
@@ -396,23 +396,23 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
             </div>
           </div>
 
-          <div className="rounded-lg border border-stone-200 bg-stone-50 px-3.5 py-2.5">
-            <span className="block text-[11px] font-medium text-stone-500">
+          <div className="px-4 py-3">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Term Average
             </span>
             <div className="mt-0.5 font-mono-num">
-              <span className="text-lg font-bold text-stone-900">
+              <span className="text-lg font-bold text-[#0F1F38]">
                 {approvalStats.average.toFixed(1)}%
               </span>
             </div>
           </div>
 
-          <div className="rounded-lg border border-stone-200 bg-stone-50 px-3.5 py-2.5 col-span-2 sm:col-span-1">
-            <span className="block text-[11px] font-medium text-stone-500">
+          <div className="px-4 py-3 col-span-2 sm:col-span-1">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Congress Support
             </span>
             <div className="mt-0.5 flex items-baseline gap-2 font-mono-num">
-              <span className="text-lg font-bold text-[#B45309]">
+              <span className="text-lg font-bold text-[#A67C2E]">
                 {metrics.congressSupport.toFixed(1)}%
               </span>
               <span
@@ -439,11 +439,11 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
             >
               <defs>
                 <linearGradient id="approvalAreaFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#132238" stopOpacity={0.22} />
-                  <stop offset="95%" stopColor="#132238" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="#0F1F38" stopOpacity={0.22} />
+                  <stop offset="95%" stopColor="#0F1F38" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E7E5E4" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E4DFD5" />
               <XAxis
                 dataKey="label"
                 tick={{ fill: '#57534E', fontSize: 12 }}
@@ -490,15 +490,15 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
                   const point = payload[0]?.payload as TrendPoint | undefined;
                   if (!point) return null;
                   return (
-                    <div className="max-w-xs rounded-lg border border-stone-200 bg-white p-3 shadow-md space-y-1.5 text-xs">
+                    <div className="max-w-xs rounded-lg border border-[#E4DFD5] bg-white p-3 shadow-md space-y-1.5 text-xs">
                       <p className="font-semibold text-stone-900">
                         {point.fullLabel}
                       </p>
                       <div className="flex items-center justify-between gap-4 font-mono-num">
-                        <span className="text-[#132238] font-medium">
+                        <span className="text-[#0F1F38] font-medium">
                           Approval Rating:
                         </span>
-                        <span className="font-bold text-[#132238]">
+                        <span className="font-bold text-[#0F1F38]">
                           {point.approval.toFixed(1)}%
                           {typeof point.approvalChange === 'number' && (
                             <span
@@ -518,10 +518,10 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
                       </div>
                       {chartMode === 'congress' && (
                         <div className="flex items-center justify-between gap-4 font-mono-num">
-                          <span className="text-[#B45309] font-medium">
+                          <span className="text-[#A67C2E] font-medium">
                             Congress Support:
                           </span>
-                          <span className="font-bold text-[#B45309]">
+                          <span className="font-bold text-[#A67C2E]">
                             {point.congressSupport.toFixed(1)}%
                           </span>
                         </div>
@@ -549,10 +549,10 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
                       {chartMode === 'diplomacy' && (
                         <>
                           <div className="flex items-center justify-between gap-4 font-mono-num">
-                            <span className="text-[#132238] font-medium">
+                            <span className="text-[#0F1F38] font-medium">
                               Diplomatic Standing:
                             </span>
-                            <span className="font-bold text-[#132238]">
+                            <span className="font-bold text-[#0F1F38]">
                               {point.diplomaticStanding.toFixed(1)}/100
                             </span>
                           </div>
@@ -567,7 +567,7 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
                         </>
                       )}
                       {point.headline && (
-                        <p className="border-t border-stone-100 pt-1.5 text-[11px] leading-snug text-stone-600">
+                        <p className="border-t border-[#EFECE4] pt-1.5 text-[11px] leading-snug text-stone-600">
                           “{point.headline}”
                         </p>
                       )}
@@ -583,11 +583,11 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
                   type="monotone"
                   dataKey="approval"
                   name="Presidential Approval (%)"
-                  stroke="#132238"
+                  stroke="#0F1F38"
                   strokeWidth={2.75}
                   fillOpacity={1}
                   fill="url(#approvalAreaFill)"
-                  dot={{ r: 3.5, fill: '#132238', strokeWidth: 0 }}
+                  dot={{ r: 3.5, fill: '#0F1F38', strokeWidth: 0 }}
                   activeDot={{ r: 5.5 }}
                 />
               )}
@@ -596,9 +596,9 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
                   type="monotone"
                   dataKey="congressSupport"
                   name="Congress Support (%)"
-                  stroke="#B45309"
+                  stroke="#A67C2E"
                   strokeWidth={2.25}
-                  dot={{ r: 3, fill: '#B45309', strokeWidth: 0 }}
+                  dot={{ r: 3, fill: '#A67C2E', strokeWidth: 0 }}
                   activeDot={{ r: 5 }}
                 />
               )}
@@ -628,19 +628,19 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
                     type="monotone"
                     dataKey="diplomaticStanding"
                     name="Diplomatic Standing (0–100)"
-                    stroke="#132238"
+                    stroke="#0F1F38"
                     strokeWidth={2.5}
                     fillOpacity={1}
                     fill="url(#approvalAreaFill)"
-                    dot={{ r: 3, fill: '#132238', strokeWidth: 0 }}
+                    dot={{ r: 3, fill: '#0F1F38', strokeWidth: 0 }}
                   />
                   <Line
                     type="monotone"
                     dataKey="debt"
                     name="National Debt ($T)"
-                    stroke="#B45309"
+                    stroke="#A67C2E"
                     strokeWidth={2.25}
-                    dot={{ r: 3, fill: '#B45309', strokeWidth: 0 }}
+                    dot={{ r: 3, fill: '#A67C2E', strokeWidth: 0 }}
                   />
                 </>
               )}
@@ -658,14 +658,14 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
       {/* Live Press Conference Desk */}
       <section
         aria-label="Presidential Press Conference"
-        className="rounded-xl border border-stone-200 bg-white p-6 space-y-4"
+        className="rounded-xl border border-[#E4DFD5] bg-white p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-stone-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
               James S. Brady Press Briefing Room · Live Q&amp;A
             </p>
-            <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
+            <h2 className="mt-1 font-display text-2xl font-bold text-[#0F1F38]">
               Hold a Live Press Conference
             </h2>
             <p className="mt-0.5 text-xs text-stone-600">
@@ -676,7 +676,7 @@ export const PressAndPolls: React.FC<PressAndPollsProps> = ({
           <button
             type="button"
             onClick={onOpenPressConference}
-            className="inline-flex items-center gap-2 rounded-lg bg-[#132238] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#1E3557] whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#0F1F38] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#193055] whitespace-nowrap shrink-0"
           >
             <Mic className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Start Press Conference</span>

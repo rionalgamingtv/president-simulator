@@ -564,16 +564,16 @@ export const SituationRoomView: React.FC<SituationRoomViewProps> = ({
   };
 
   return (
-    <main className="mx-auto max-w-[1320px] px-6 py-7 space-y-6">
+    <main className="mx-auto max-w-[1340px] px-4 sm:px-6 py-7 space-y-6">
       {/* National Security & Readiness Overview */}
-      <section className="rounded-xl border border-stone-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
+      <section className="rounded-xl border border-[#E4DFD5] bg-white overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFECE4] px-6 py-5">
           <div>
-            <p className="text-xs font-medium text-stone-500">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
               Chair of Joint Chiefs: {military.jointChiefsChair.name} ·{' '}
               {military.jointChiefsChair.doctrine}
             </p>
-            <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
+            <h2 className="mt-1 font-display text-2xl font-bold text-[#0F1F38]">
               Situation Room &amp; War Powers Command
             </h2>
           </div>
@@ -793,38 +793,40 @@ export const SituationRoomView: React.FC<SituationRoomViewProps> = ({
             );
           })()}
 
-        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
-            <span className="block text-xs text-stone-500">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 lg:divide-x divide-[#EFECE4] border-b border-[#EFECE4]">
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Force Readiness
             </span>
-            <span className="mt-1 block font-mono-num text-2xl font-semibold text-stone-900">
+            <span className="mt-1 block font-mono-num text-2xl font-bold text-[#0F1F38]">
               {military.forceReadiness.toFixed(0)}%
             </span>
           </div>
 
-          <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
-            <span className="block text-xs text-stone-500">
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Defense Budget
             </span>
-            <span className="mt-1 block font-mono-num text-2xl font-semibold text-stone-900">
+            <span className="mt-1 block font-mono-num text-2xl font-bold text-[#0F1F38]">
               ${military.defenseBudgetBillions.toFixed(0)}B
             </span>
           </div>
 
-          <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
-            <span className="block text-xs text-stone-500">Cyber Posture</span>
-            <span className="mt-1 block text-lg font-semibold text-stone-900">
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              Cyber Posture
+            </span>
+            <span className="mt-1 block text-lg font-bold text-[#0F1F38]">
               {military.cyberPosture}
             </span>
           </div>
 
-          <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
-            <span className="block text-xs text-stone-500">
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Intel Threat Level
             </span>
             <span
-              className={`mt-1 block text-lg font-semibold ${
+              className={`mt-1 block text-lg font-bold ${
                 military.intelThreatLevel === 'Severe' ||
                 military.intelThreatLevel === 'High'
                   ? 'text-red-700'
@@ -837,29 +839,29 @@ export const SituationRoomView: React.FC<SituationRoomViewProps> = ({
             </span>
           </div>
 
-          <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
-            <span className="block text-xs text-stone-500">
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Diplomatic Standing
             </span>
-            <span className="mt-1 block font-mono-num text-2xl font-semibold text-stone-900">
+            <span className="mt-1 block font-mono-num text-2xl font-bold text-[#0F1F38]">
               {metrics.diplomaticStanding.toFixed(0)} / 100
             </span>
           </div>
 
-          <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
-            <span className="block text-xs text-stone-500">
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Congress War Backing
             </span>
-            <span className="mt-1 block font-mono-num text-2xl font-semibold text-stone-900">
+            <span className="mt-1 block font-mono-num text-2xl font-bold text-[#0F1F38]">
               {metrics.congressSupport.toFixed(0)}%
             </span>
-            <span className="block text-[11px] text-stone-500">
+            <span className="block font-mono-num text-[11px] text-stone-500">
               S:{metrics.senateSeats} · H:{metrics.houseSeats}
             </span>
           </div>
         </div>
 
-        <div className="mt-5 rounded-lg border border-stone-200 bg-stone-50 p-4 space-y-3">
+        <div className="bg-[#FAF8F4] px-6 py-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <Radio

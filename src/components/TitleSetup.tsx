@@ -465,30 +465,34 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
   };
 
   return (
-    <main className="mx-auto max-w-[1320px] px-6 py-10 space-y-12">
+    <main className="mx-auto max-w-[1340px] px-6 py-10 space-y-10">
       {/* Hero Section */}
-      <section className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
-        <div className="lg:col-span-6 flex flex-col justify-between rounded-xl border border-stone-200 bg-white p-8 md:p-10">
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+        <div className="lg:col-span-6 flex flex-col justify-between rounded-xl border border-[#E4DFD5] bg-white p-8 md:p-10">
           <div>
-            <p className="text-xs font-medium text-stone-500">
-              Open-Ended Presidential Simulator · Windows 11 Installable App
-            </p>
-            <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#132238] sm:text-[2.75rem] leading-[1.12] [text-wrap:balance]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#A67C2E]">
+              <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                Presidential Career Simulator · Open-Ended Executive Simulation
+              </span>
+            </div>
+            <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#0F1F38] sm:text-[2.85rem] leading-[1.1] [text-wrap:balance]">
               Govern in your own words, one month at a time.
             </h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-stone-600">
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-stone-600">
               Hand-pick your Vice President, Cabinet Secretaries, Joint Chiefs
-              Chair, and Senior Advisors—then write custom executive directives
-              and national addresses across a 48-month term.
+              Chair, and Senior Advisors—then write custom executive directives,
+              command global theaters, and address the nation across a 48-month
+              term.
             </p>
           </div>
 
           <div className="mt-8 space-y-4">
             {savedCareer && (
-              <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
+              <div className="rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-medium text-stone-500">
+                    <p className="text-xs font-medium text-[#A67C2E]">
                       Saved Administration · Month{' '}
                       <span className="font-mono-num">
                         {savedCareer.currentMonth}
@@ -515,7 +519,7 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
                     <button
                       type="button"
                       onClick={onResumeSaved}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#132238] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3557] whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F1F38] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1B3358] whitespace-nowrap shrink-0"
                     >
                       <span>Resume Saved Term</span>
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -528,7 +532,7 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="#candidate-profile"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#132238] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E3557] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0F1F38] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1B3358] whitespace-nowrap shrink-0"
               >
                 <span>Configure New Term</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -576,10 +580,10 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
           </div>
         </div>
 
-        <div className="lg:col-span-6 overflow-hidden rounded-xl border border-stone-200 bg-stone-900">
+        <div className="lg:col-span-6 overflow-hidden rounded-xl border border-[#E4DFD5] bg-stone-900 relative">
           {heroImgFailed ? (
-            <div className="flex h-full min-h-[320px] flex-col items-center justify-center bg-gradient-to-br from-[#132238] to-[#23395B] p-8 text-center text-white">
-              <Landmark className="h-12 w-12 text-[#C99A3B]" aria-hidden="true" />
+            <div className="flex h-full min-h-[340px] flex-col items-center justify-center bg-gradient-to-br from-[#0F1F38] to-[#1E3A63] p-8 text-center text-white">
+              <Landmark className="h-12 w-12 text-[#D4A84B]" aria-hidden="true" />
               <p className="mt-3 font-display text-xl font-semibold">
                 The Oval Desk
               </p>
@@ -620,11 +624,11 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
         {/* Step 1: Candidate Profile */}
         <section
           id="candidate-profile"
-          className="rounded-xl border border-stone-200 bg-white p-8"
+          className="rounded-xl border border-[#E4DFD5] bg-white p-8"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EFECE4] pb-4">
             <div>
-              <p className="text-xs font-medium text-stone-500">
+              <p className="text-xs font-semibold text-[#A67C2E]">
                 01. Candidate Dossier
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
@@ -1129,11 +1133,11 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
         {/* Step 2: Assemble Vice President, Cabinet, Military Chief & Advisors */}
         <section
           id="administration-roster"
-          className="rounded-xl border border-stone-200 bg-white p-8"
+          className="rounded-xl border border-[#E4DFD5] bg-white p-8"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EFECE4] pb-4">
             <div>
-              <p className="text-xs font-medium text-stone-500">
+              <p className="text-xs font-semibold text-[#A67C2E]">
                 02. Assemble Your Administration · 50 Real-Life Options Per Role
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
@@ -1445,11 +1449,11 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
         {/* Step 3: Scenarios */}
         <section
           id="starting-scenarios"
-          className="rounded-xl border border-stone-200 bg-white p-8"
+          className="rounded-xl border border-[#E4DFD5] bg-white p-8"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200 pb-4">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#EFECE4] pb-4">
             <div>
-              <p className="text-xs font-medium text-stone-500">
+              <p className="text-xs font-semibold text-[#A67C2E]">
                 03. Starting Political Climate
               </p>
               <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
@@ -1997,16 +2001,16 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
             </div>
           )}
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200 pt-6">
-            <p className="text-sm text-stone-600">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] p-5">
+            <p className="text-sm text-stone-700">
               Launching{' '}
-              <span className="font-semibold text-stone-900">
+              <span className="font-semibold text-[#0F1F38]">
                 President {name.trim() || 'Jordan Mercer'} (
                 {getPartyMeta(party, coalition).shortCode} ·{' '}
                 {getPartyMeta(party, coalition).label})
               </span>{' '}
               in{' '}
-              <span className="font-semibold text-[#132238]">
+              <span className="font-semibold text-[#0F1F38]">
                 {scenarioMode === 'custom'
                   ? `Jan ${customStartYear} Custom Climate`
                   : scenarioMode === 'historical'
@@ -2015,20 +2019,18 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
                     'Preset Climate'}
               </span>{' '}
               <span className="text-stone-500">
-                (
+                ·{' '}
                 {GAME_DIFFICULTIES.find((d) => d.id === gameDifficulty)?.label ??
                   'Medium'}{' '}
                 ·{' '}
                 {POLITICAL_CLIMATE_MODES.find((m) => m.id === difficultyMode)
                   ?.label ?? 'Balanced Cycle'}
-                )
-              </span>{' '}
-              with selected VP, Cabinet &amp; Military bonuses active on Day 1.
+              </span>
             </p>
             <button
               type="submit"
               disabled={isLoadingCustom}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#132238] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1E3557] disabled:opacity-60 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#0F1F38] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1B3358] disabled:opacity-60 whitespace-nowrap shrink-0"
             >
               <span>
                 {isLoadingCustom
@@ -2044,42 +2046,47 @@ export const TitleSetup: React.FC<TitleSetupProps> = ({
       {/* How It Works */}
       <section
         id="how-it-works"
-        className="grid grid-cols-1 gap-6 md:grid-cols-3"
+        className="rounded-xl border border-[#E4DFD5] bg-white p-8"
       >
-        <div className="rounded-xl border border-stone-200 bg-white p-6">
-          <p className="text-xs font-medium text-stone-500">01. Hand-Picked Team</p>
-          <h3 className="mt-1.5 font-display text-lg font-semibold text-stone-900">
-            Select your leadership bench
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-stone-600">
-            Choose your Vice President, eight Cabinet &amp; senior advisor seats,
-            and Chair of the Joint Chiefs—or reshuffle secretaries mid-term.
-          </p>
-        </div>
-        <div className="rounded-xl border border-stone-200 bg-white p-6">
-          <p className="text-xs font-medium text-stone-500">
-            02. Free-Form Directives
-          </p>
-          <h3 className="mt-1.5 font-display text-lg font-semibold text-stone-900">
-            Write any policy you imagine
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-stone-600">
-            Draft exact executive orders, tax compromises, military
-            deployments, or diplomatic deals—and pair them with your speech.
-          </p>
-        </div>
-        <div className="rounded-xl border border-stone-200 bg-white p-6">
-          <p className="text-xs font-medium text-stone-500">
-            03. Windows 11 Desktop Ready
-          </p>
-          <h3 className="mt-1.5 font-display text-lg font-semibold text-stone-900">
-            Pin to your taskbar
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-stone-600">
-            Download the Windows 11 Setup package or install directly via
-            Microsoft Edge or Chrome for Start Menu, Desktop, and standalone
-            window support.
-          </p>
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3 md:divide-x md:divide-[#EFECE4]">
+          <div>
+            <p className="text-xs font-semibold text-[#A67C2E]">
+              01. Hand-Picked Team
+            </p>
+            <h3 className="mt-1.5 font-display text-lg font-semibold text-stone-900">
+              Select your leadership bench
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600">
+              Choose your Vice President, eight Cabinet &amp; senior advisor
+              seats, and Chair of the Joint Chiefs—or reshuffle secretaries
+              mid-term.
+            </p>
+          </div>
+          <div className="md:pl-8">
+            <p className="text-xs font-semibold text-[#A67C2E]">
+              02. Free-Form Directives
+            </p>
+            <h3 className="mt-1.5 font-display text-lg font-semibold text-stone-900">
+              Write any policy you imagine
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600">
+              Draft exact executive orders, tax compromises, military
+              deployments, or diplomatic deals—and pair them with your speech.
+            </p>
+          </div>
+          <div className="md:pl-8">
+            <p className="text-xs font-semibold text-[#A67C2E]">
+              03. Windows 11 Desktop Ready
+            </p>
+            <h3 className="mt-1.5 font-display text-lg font-semibold text-stone-900">
+              Pin to your taskbar
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600">
+              Download the Windows 11 Setup package or install directly via
+              Microsoft Edge or Chrome for Start Menu, Desktop, and standalone
+              window support.
+            </p>
+          </div>
         </div>
       </section>
     </main>

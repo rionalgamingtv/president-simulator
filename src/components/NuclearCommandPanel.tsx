@@ -2,7 +2,10 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
+  Flame,
+  Globe,
   Landmark,
+  Newspaper,
   Radiation,
   ShieldAlert,
   X,
@@ -19,6 +22,7 @@ import {
   US_STATES,
   previewCongressNuclearVote,
 } from '../data/nuclearCommand';
+import { NuclearCommandMap } from './NuclearCommandMap';
 
 interface NuclearCommandPanelProps {
   currentMonth: number;
@@ -52,6 +56,9 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
   const [requireCongressApproval, setRequireCongressApproval] =
     useState<boolean>(true);
   const [confirmingLaunch, setConfirmingLaunch] = useState<boolean>(false);
+  const [inspectedStrikeId, setInspectedStrikeId] = useState<string | null>(
+    null
+  );
 
   const activeTargetName =
     targetCategory === 'state'
@@ -70,20 +77,35 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
     [targetCategory, activeTargetName, profileId, metrics, military]
   );
 
-  const struckTargets = useMemo(
-    () =>
-      nuclearStrikeHistory
-        .filter((h) => h.executed)
-        .map((h) => `${h.targetName} (M${h.month})`),
+  const executedStrikes = useMemo(
+    () => nuclearStrikeHistory.filter((h) => h.executed),
     [nuclearStrikeHistory]
   );
+
+  const activeOutcome = useMemo(() => {
+    if (inspectedStrikeId) {
+      const found = executedStrikes.find((h) => h.id === inspectedStrikeId);
+      if (found) return found;
+    }
+    return latestNuclearResult;
+  }, [inspectedStrikeId, executedStrikes, latestNuclearResult]);
 
   const handleCategoryChange = (cat: NuclearTargetCategory) => {
     setTargetCategory(cat);
     setConfirmingLaunch(false);
   };
 
+  const handleMapSelectRegion = (name: string) => {
+    if (targetCategory === 'state') {
+      setSelectedState(name);
+    } else {
+      setSelectedCountry(name);
+    }
+    setConfirmingLaunch(false);
+  };
+
   const handleConfirmStrike = () => {
+    setInspectedStrikeId(null);
     onExecuteNuclearStrike({
       targetCategory,
       targetName: activeTargetName,
@@ -91,6 +113,14 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
       requireCongressApproval,
     });
     setConfirmingLaunch(false);
+  };
+
+  const handleDismissOutcome = () => {
+    if (inspectedStrikeId) {
+      setInspectedStrikeId(null);
+    } else {
+      onDismissNuclearResult();
+    }
   };
 
   return (
@@ -131,25 +161,36 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
               Strikes Executed
             </span>
             <span className="font-bold text-stone-900">
-              {struckTargets.length}
+              {executedStrikes.length}
             </span>
           </div>
         </div>
       </div>
 
+      {/* Interactive D3 Strategic Targeting & Devastation Ripple Map */}
+      <NuclearCommandMap
+        targetCategory={targetCategory}
+        activeTargetName={activeTargetName}
+        profileId={profileId}
+        executedStrikes={executedStrikes}
+        activeOutcome={activeOutcome}
+        onSwitchScope={handleCategoryChange}
+        onSelectRegion={handleMapSelectRegion}
+      />
+
       {/* Latest Nuclear Strike / Blocked Vote Outcome */}
-      {latestNuclearResult && (
+      {activeOutcome && (
         <div
           role="status"
-          className={`rounded-xl border p-5 space-y-3 ${
-            latestNuclearResult.executed
+          className={`rounded-xl border p-5 space-y-4 ${
+            activeOutcome.executed
               ? 'border-red-300 bg-red-50/80'
               : 'border-amber-300 bg-amber-50/80'
           }`}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              {latestNuclearResult.executed ? (
+              {activeOutcome.executed ? (
                 <AlertTriangle
                   className="mt-0.5 h-5 w-5 shrink-0 text-red-700"
                   aria-hidden="true"
@@ -163,27 +204,25 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
               <div className="space-y-1">
                 <p
                   className={`text-xs font-semibold ${
-                    latestNuclearResult.executed
-                      ? 'text-red-800'
-                      : 'text-amber-900'
+                    activeOutcome.executed ? 'text-red-800' : 'text-amber-900'
                   }`}
                 >
-                  {latestNuclearResult.warPowersStatus} ·{' '}
-                  {latestNuclearResult.profileLabel} · Target:{' '}
-                  {latestNuclearResult.targetName}
+                  {activeOutcome.warPowersStatus} · {activeOutcome.profileLabel}{' '}
+                  · Target: {activeOutcome.targetName} (Month{' '}
+                  {activeOutcome.month})
                 </p>
                 <h4 className="font-display text-lg font-bold text-stone-900">
-                  {latestNuclearResult.headline}
+                  {activeOutcome.headline}
                 </h4>
                 <p className="text-xs leading-relaxed text-stone-800">
-                  {latestNuclearResult.summary}
+                  {activeOutcome.summary}
                 </p>
               </div>
             </div>
 
             <button
               type="button"
-              onClick={onDismissNuclearResult}
+              onClick={handleDismissOutcome}
               aria-label="Dismiss nuclear strike outcome"
               className="rounded-lg p-1 text-stone-500 hover:bg-white/80 hover:text-stone-900"
             >
@@ -191,21 +230,20 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
             </button>
           </div>
 
-          {latestNuclearResult.senateYea !== null &&
-            latestNuclearResult.houseYea !== null && (
+          {activeOutcome.senateYea !== null &&
+            activeOutcome.houseYea !== null && (
               <div className="flex flex-wrap gap-4 rounded-lg border border-stone-200 bg-white px-3.5 py-2 font-mono-num text-xs">
                 <span>
                   Senate Vote:{' '}
                   <strong className="text-stone-900">
-                    {latestNuclearResult.senateYea} Yea –{' '}
-                    {latestNuclearResult.senateNay} Nay
+                    {activeOutcome.senateYea} Yea – {activeOutcome.senateNay}{' '}
+                    Nay
                   </strong>
                 </span>
                 <span>
                   House Vote:{' '}
                   <strong className="text-stone-900">
-                    {latestNuclearResult.houseYea} Yea –{' '}
-                    {latestNuclearResult.houseNay} Nay
+                    {activeOutcome.houseYea} Yea – {activeOutcome.houseNay} Nay
                   </strong>
                 </span>
               </div>
@@ -213,25 +251,22 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
 
           <div className="flex flex-wrap gap-3 font-mono-num text-xs text-stone-800">
             <span>
-              Approval {latestNuclearResult.metricDeltas.approval.toFixed(1)}%
+              Approval {activeOutcome.metricDeltas.approval.toFixed(1)}%
             </span>
             <span>·</span>
             <span>
-              Congress{' '}
-              {latestNuclearResult.metricDeltas.congressSupport.toFixed(1)}%
+              Congress {activeOutcome.metricDeltas.congressSupport.toFixed(1)}%
             </span>
             <span>·</span>
             <span>
               Diplomacy{' '}
-              {latestNuclearResult.metricDeltas.diplomaticStanding.toFixed(1)}
+              {activeOutcome.metricDeltas.diplomaticStanding.toFixed(1)}
             </span>
             <span>·</span>
-            <span>
-              GDP {latestNuclearResult.metricDeltas.gdpGrowth.toFixed(2)}%
-            </span>
+            <span>GDP {activeOutcome.metricDeltas.gdpGrowth.toFixed(2)}%</span>
             <span>·</span>
             <span>
-              Inflation +{latestNuclearResult.metricDeltas.inflation.toFixed(2)}%
+              Inflation +{activeOutcome.metricDeltas.inflation.toFixed(2)}%
             </span>
           </div>
 
@@ -241,7 +276,7 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
                 Majority Leadership
               </span>
               <p className="mt-0.5 text-stone-800">
-                “{latestNuclearResult.majorityLeaderQuote}”
+                “{activeOutcome.majorityLeaderQuote}”
               </p>
             </div>
             <div className="rounded-lg border border-stone-200 bg-white p-3 text-xs">
@@ -249,10 +284,176 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
                 Opposition Leadership
               </span>
               <p className="mt-0.5 text-stone-800">
-                “{latestNuclearResult.oppositionLeaderQuote}”
+                “{activeOutcome.oppositionLeaderQuote}”
               </p>
             </div>
           </div>
+
+          {/* Post-Launch Devastation Assessment, World Reactions & News Reports */}
+          {activeOutcome.executed && (
+            <div className="space-y-4 border-t border-red-200 pt-4">
+              {activeOutcome.devastationReport && (
+                <div className="rounded-xl border border-red-200 bg-white p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
+                    <h5 className="flex items-center gap-2 font-display text-sm font-bold text-red-900">
+                      <Flame
+                        className="h-4 w-4 text-red-700"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        Ground-Zero Devastation Assessment —{' '}
+                        {activeOutcome.targetName}
+                      </span>
+                    </h5>
+                    <span className="font-mono-num text-[11px] font-semibold text-red-800">
+                      Yield: {activeOutcome.devastationReport.blastYield}
+                    </span>
+                  </div>
+
+                  <p className="text-xs leading-relaxed text-stone-800">
+                    {activeOutcome.devastationReport.impactSummary}
+                  </p>
+
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+                    <div className="rounded-lg border border-stone-200 bg-stone-50 p-2.5">
+                      <span className="block text-[11px] font-semibold text-stone-500">
+                        Estimated Casualties
+                      </span>
+                      <span className="mt-0.5 block font-mono-num font-bold text-red-800">
+                        {activeOutcome.devastationReport.estimatedCasualties}
+                      </span>
+                    </div>
+                    <div className="rounded-lg border border-stone-200 bg-stone-50 p-2.5">
+                      <span className="block text-[11px] font-semibold text-stone-500">
+                        Displaced Population
+                      </span>
+                      <span className="mt-0.5 block font-mono-num font-bold text-stone-900">
+                        {activeOutcome.devastationReport.displacedPopulation}
+                      </span>
+                    </div>
+                    <div className="rounded-lg border border-stone-200 bg-stone-50 p-2.5 sm:col-span-2 lg:col-span-1">
+                      <span className="block text-[11px] font-semibold text-stone-500">
+                        Global Market Shock
+                      </span>
+                      <span className="mt-0.5 block font-mono-num font-semibold text-stone-900">
+                        {activeOutcome.devastationReport.marketShock}
+                      </span>
+                    </div>
+                    <div className="rounded-lg border border-stone-200 bg-stone-50 p-2.5 sm:col-span-2 lg:col-span-3">
+                      <span className="block text-[11px] font-semibold text-stone-500">
+                        Infrastructure &amp; Grid Collapse
+                      </span>
+                      <span className="mt-0.5 block text-stone-800">
+                        {activeOutcome.devastationReport.infrastructureDamage}
+                      </span>
+                    </div>
+                    <div className="rounded-lg border border-stone-200 bg-stone-50 p-2.5 sm:col-span-2 lg:col-span-3">
+                      <span className="block text-[11px] font-semibold text-stone-500">
+                        Radiological Fallout Zone
+                      </span>
+                      <span className="mt-0.5 block text-stone-800">
+                        {activeOutcome.devastationReport.falloutZone}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeOutcome.worldReactions &&
+                activeOutcome.worldReactions.length > 0 && (
+                  <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
+                      <h5 className="flex items-center gap-2 font-display text-sm font-bold text-stone-900">
+                        <Globe
+                          className="h-4 w-4 text-[#132238]"
+                          aria-hidden="true"
+                        />
+                        <span>World &amp; Diplomatic Reactions</span>
+                      </h5>
+                      <span className="text-[11px] font-medium text-stone-500">
+                        Global Crisis Cables
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                      {activeOutcome.worldReactions.map((reaction, idx) => (
+                        <div
+                          key={`${reaction.actor}-${idx}`}
+                          className="rounded-lg border border-stone-200 bg-stone-50 p-3 text-xs space-y-1"
+                        >
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <span className="font-bold text-stone-900">
+                              {reaction.actor}
+                            </span>
+                            <span
+                              className={`text-[11px] font-semibold ${
+                                reaction.stance === 'Nuclear Alert Raised' ||
+                                reaction.stance === 'Emergency Condemnation'
+                                  ? 'text-red-700'
+                                  : reaction.stance ===
+                                    'Sanctions & Diplomatic Severance'
+                                  ? 'text-amber-800'
+                                  : 'text-[#132238]'
+                              }`}
+                            >
+                              {reaction.stance}
+                            </span>
+                          </div>
+                          <p className="text-[11px] font-medium text-stone-500">
+                            {reaction.region}
+                          </p>
+                          <p className="text-stone-800 leading-relaxed">
+                            {reaction.statement}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              {activeOutcome.devastationNewsReports &&
+                activeOutcome.devastationNewsReports.length > 0 && (
+                  <div className="rounded-xl border border-stone-200 bg-white p-4 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-2.5">
+                      <h5 className="flex items-center gap-2 font-display text-sm font-bold text-stone-900">
+                        <Newspaper
+                          className="h-4 w-4 text-red-700"
+                          aria-hidden="true"
+                        />
+                        <span>Breaking News Reports of the Devastation</span>
+                      </h5>
+                      <span className="text-[11px] font-medium text-stone-500">
+                        Synced to Press &amp; Media Wire
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                      {activeOutcome.devastationNewsReports.map((report) => (
+                        <article
+                          key={report.id}
+                          className="rounded-lg border border-stone-200 bg-stone-50 p-3 text-xs space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span className="font-bold uppercase tracking-wide text-red-800">
+                              {report.outlet}
+                            </span>
+                            <span className="font-mono-num text-stone-500">
+                              Month {report.month} · {report.category}
+                            </span>
+                          </div>
+                          <h6 className="font-display text-sm font-bold leading-snug text-stone-900">
+                            {report.headline}
+                          </h6>
+                          <p className="leading-relaxed text-stone-700">
+                            {report.summary}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                )}
+            </div>
+          )}
         </div>
       )}
 
@@ -551,12 +752,38 @@ export const NuclearCommandPanel: React.FC<NuclearCommandPanelProps> = ({
               </div>
             )}
 
-            {struckTargets.length > 0 && (
-              <div className="text-[11px] text-stone-600">
-                <span className="font-semibold text-stone-800">
-                  Previous Targets Struck:
-                </span>{' '}
-                {struckTargets.join(', ')}
+            {executedStrikes.length > 0 && (
+              <div className="space-y-1.5 text-[11px] text-stone-600">
+                <span className="block font-semibold text-stone-800">
+                  Executed Strikes (click to inspect devastation &amp; world reactions):
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {executedStrikes.map((strike) => {
+                    const isActive = activeOutcome?.id === strike.id;
+                    return (
+                      <button
+                        key={strike.id}
+                        type="button"
+                        onClick={() => {
+                          setInspectedStrikeId(strike.id);
+                          setTargetCategory(strike.targetCategory);
+                          if (strike.targetCategory === 'state') {
+                            setSelectedState(strike.targetName);
+                          } else {
+                            setSelectedCountry(strike.targetName);
+                          }
+                        }}
+                        className={`rounded-md border px-2 py-0.5 font-mono-num text-[11px] font-medium transition-colors ${
+                          isActive
+                            ? 'border-red-700 bg-red-700 text-white'
+                            : 'border-stone-300 bg-white text-stone-800 hover:border-red-400 hover:text-red-800'
+                        }`}
+                      >
+                        {strike.targetName} (M{strike.month})
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </div>

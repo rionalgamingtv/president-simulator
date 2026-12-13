@@ -60,7 +60,7 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
     if (latestOutcome) {
       items.push({
         id: `outcome-${latestOutcome.month}`,
-        tag: `${latestOutcome.newspaperOutlet.toUpperCase()}`,
+        tag: latestOutcome.newspaperOutlet,
         text: latestOutcome.newspaperHeadline,
         targetTab: 'news',
         tone: 'gold',
@@ -71,7 +71,7 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
     for (const n of recentNews) {
       items.push({
         id: n.id,
-        tag: `${n.outlet.toUpperCase()} · ${n.category.toUpperCase()}`,
+        tag: `${n.outlet} · ${n.category}`,
         text: n.headline,
         targetTab: n.category === 'defense' ? 'military' : 'news',
         tone: n.tone === 'critical' ? 'alert' : 'normal',
@@ -81,7 +81,7 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
     for (const op of military.operations.slice(0, 2)) {
       items.push({
         id: `op-${op.id}`,
-        tag: `PENTAGON · ${op.region.toUpperCase()}`,
+        tag: `Pentagon · ${op.region}`,
         text: `${op.name} (${op.posture}): ${op.statusNote}`,
         targetTab: 'military',
         tone: op.posture === 'Active Strike' ? 'alert' : 'normal',
@@ -90,7 +90,7 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
 
     items.push({
       id: `fed-m${currentMonth}`,
-      tag: 'GLOBAL MARKETS & FED',
+      tag: 'Global Markets & Fed',
       text: `Fed Funds ${institutions.fedFundsRate.toFixed(2)}% (${institutions.fedStance}) · U.S. GDP ${metrics.gdpGrowth.toFixed(1)}% · CPI ${metrics.inflation.toFixed(1)}% · Diplomatic Index ${metrics.diplomaticStanding.toFixed(0)}/100`,
       targetTab: 'news',
       tone: metrics.inflation >= 5 ? 'alert' : 'normal',
@@ -99,7 +99,7 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
     const dynamicGlobalPool: TickerItem[] = [
       {
         id: 'dyn-brussels',
-        tag: 'BRUSSELS WIRE',
+        tag: 'Brussels Wire',
         text:
           metrics.diplomaticStanding >= 60
             ? 'EU Trade Commissioners signal openness to harmonized trans-Atlantic green-tech tariffs.'
@@ -109,7 +109,7 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
       },
       {
         id: 'dyn-strait',
-        tag: 'MARITIME WATCH',
+        tag: 'Maritime Watch',
         text:
           military.defconLevel <= 3
             ? `Elevated naval insurance premiums reported across Indo-Pacific corridors under DEFCON ${military.defconLevel}.`
@@ -119,7 +119,7 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
       },
       {
         id: 'dyn-energy',
-        tag: 'GENEVA ENERGY DESK',
+        tag: 'Geneva Energy Desk',
         text:
           metrics.inflation >= 4.2
             ? 'Brent crude futures edge higher on supply discipline ahead of next ministerial production quota review.'
@@ -129,14 +129,14 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
       },
       {
         id: 'dyn-cyber',
-        tag: 'CYBER COMMAND',
+        tag: 'Cyber Command',
         text: `Allied infrastructure threat posture held at ${military.cyberPosture}; joint telemetry active with G7 clearinghouses.`,
         targetTab: 'military',
         tone: military.cyberPosture === 'Active Shield' ? 'gold' : 'normal',
       },
       {
         id: 'dyn-tokyo',
-        tag: 'TOKYO & FRANKFURT',
+        tag: 'Tokyo & Frankfurt',
         text:
           metrics.gdpGrowth >= 2.2
             ? 'Sovereign bond desks price steady U.S. expansion and resilient dollar liquidity across G10 pairs.'
@@ -146,7 +146,7 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
       },
       {
         id: 'dyn-intel',
-        tag: 'FOREIGN BRIEF',
+        tag: 'Foreign Brief',
         text: briefing.foreignIssue,
         targetTab: 'military',
         tone: 'gold',
@@ -182,14 +182,14 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
 
   return (
     <section
-      aria-label="Real-time simulated global events ticker"
-      className="sticky bottom-3 z-20 rounded-xl border border-[#23395B] bg-[#132238] text-stone-100 shadow-lg overflow-hidden"
+      aria-label="Real-time simulated global events wire"
+      className="rounded-xl border border-[#1E3252] bg-[#0F1F38] text-stone-100 overflow-hidden"
     >
       <div className="flex items-center">
-        <div className="flex items-center gap-2 border-r border-white/15 bg-[#0D1829] px-3.5 py-2.5 shrink-0">
-          <Globe className="h-3.5 w-3.5 text-[#C99A3B]" aria-hidden="true" />
-          <span className="font-mono-num text-[11px] font-bold tracking-wide text-[#C99A3B] whitespace-nowrap">
-            GLOBAL WIRE · {calendarLabel.shortDate.toUpperCase()}
+        <div className="flex items-center gap-2 border-r border-white/15 bg-[#0A1629] px-4 py-2.5 shrink-0">
+          <Globe className="h-3.5 w-3.5 text-[#E7C675]" aria-hidden="true" />
+          <span className="font-mono-num text-[11px] font-semibold tracking-wide text-[#E7C675] whitespace-nowrap">
+            Global Wire · {calendarLabel.shortDate}
           </span>
         </div>
 
@@ -207,21 +207,24 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
                 key={`${item.id}-${idx}`}
                 type="button"
                 onClick={() => onNavigateTab(item.targetTab)}
-                className="inline-flex items-center gap-2 text-left text-xs whitespace-nowrap hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#C99A3B]"
+                className="inline-flex items-center gap-2 text-left text-xs whitespace-nowrap hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-[#E7C675]"
               >
                 <span
-                  className={`font-mono-num font-bold ${
+                  className={`font-mono-num font-semibold ${
                     item.tone === 'alert'
                       ? 'text-red-300'
                       : item.tone === 'gold'
-                      ? 'text-[#E3B857]'
+                      ? 'text-[#E7C675]'
                       : 'text-sky-300'
                   }`}
                 >
-                  [{item.tag}]
+                  {item.tag}
                 </span>
-                <span className="text-stone-100">{item.text}</span>
-                <span className="pl-3 text-white/25" aria-hidden="true">
+                <span className="text-white/35" aria-hidden="true">
+                  ·
+                </span>
+                <span className="text-slate-100">{item.text}</span>
+                <span className="pl-3 text-white/20" aria-hidden="true">
                   /
                 </span>
               </button>
@@ -235,16 +238,16 @@ export const GlobalEventsTicker: React.FC<GlobalEventsTickerProps> = ({
           aria-label={
             isPaused ? 'Resume global events ticker' : 'Pause global events ticker'
           }
-          className="flex items-center gap-1.5 border-l border-white/15 bg-[#0D1829] px-3.5 py-2.5 text-[11px] font-semibold text-stone-200 hover:bg-[#1A2E4B] hover:text-white whitespace-nowrap shrink-0"
+          className="flex items-center gap-1.5 border-l border-white/15 bg-[#0A1629] px-3.5 py-2.5 text-[11px] font-medium text-slate-200 hover:bg-[#172B4D] hover:text-white whitespace-nowrap shrink-0 transition-colors"
         >
           {isPaused ? (
             <>
-              <Play className="h-3 w-3 text-[#C99A3B]" aria-hidden="true" />
+              <Play className="h-3 w-3 text-[#E7C675]" aria-hidden="true" />
               <span>Resume</span>
             </>
           ) : (
             <>
-              <Pause className="h-3 w-3 text-[#C99A3B]" aria-hidden="true" />
+              <Pause className="h-3 w-3 text-[#E7C675]" aria-hidden="true" />
               <span>Pause</span>
             </>
           )}

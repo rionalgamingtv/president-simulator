@@ -22,11 +22,11 @@ interface InstitutionalStabilityMonitorProps {
   onTriggerEmergencyCheck: (metricKey: StabilityMetricKey) => void;
 }
 
-const SEVERITY_BADGE_CLASS: Record<StabilitySeverity, string> = {
-  Nominal: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  Elevated: 'border-amber-200 bg-amber-50 text-amber-900',
-  Severe: 'border-orange-300 bg-orange-50 text-orange-900',
-  Critical: 'border-red-300 bg-red-50 text-red-900',
+const SEVERITY_TEXT_CLASS: Record<StabilitySeverity, string> = {
+  Nominal: 'text-emerald-700',
+  Elevated: 'text-amber-800',
+  Severe: 'text-orange-700',
+  Critical: 'text-red-700',
 };
 
 const BAR_FILL_CLASS: Record<StabilitySeverity, string> = {
@@ -67,28 +67,29 @@ export const InstitutionalStabilityMonitor: React.FC<
     <section
       aria-label="Institutional Stability Monitor"
       className={`rounded-xl border bg-white p-5 space-y-4 ${
-        breachedKeys.length > 0 ? 'border-red-300' : 'border-stone-200'
+        breachedKeys.length > 0 ? 'border-red-300' : 'border-[#E4DFD5]'
       }`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3.5">
-        <div className="space-y-0.5">
-          <div className="flex items-center gap-2 text-xs font-medium text-stone-500">
-            <Activity className="h-3.5 w-3.5 text-[#132238]" aria-hidden="true" />
-            <span>
-              Institutional Stability Monitor · Historical Guardrail Watch
-            </span>
-          </div>
-          <h2 className="font-display text-lg font-semibold text-stone-900">
-            Systemic Threshold Telemetry
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-3.5">
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold text-stone-900">
+            <Activity className="h-4 w-4 text-[#0F1F38]" aria-hidden="true" />
+            <span>Institutional Stability Monitor</span>
           </h2>
+          <span className="text-xs text-stone-500">
+            · Historical Guardrail Watch
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-xs text-stone-500">
-            Breach triggers immediate Emergency Alert
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="text-stone-500">
+            Threshold breach triggers emergency review
+          </span>
+          <span aria-hidden="true" className="text-stone-300">
+            ·
           </span>
           <span
-            className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${SEVERITY_BADGE_CLASS[overallSeverity]}`}
+            className={`inline-flex items-center gap-1.5 font-semibold whitespace-nowrap ${SEVERITY_TEXT_CLASS[overallSeverity]}`}
           >
             <SeverityIcon severity={overallSeverity} />
             <span>
@@ -100,32 +101,32 @@ export const InstitutionalStabilityMonitor: React.FC<
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {statuses.map((item) => {
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-3 md:divide-x md:divide-[#EFECE4]">
+        {statuses.map((item, idx) => {
           const addressedThisMonth =
             addressedStabilityMonths[item.metricKey] === currentMonth;
 
           return (
             <div
               key={item.metricKey}
-              className={`rounded-lg border p-4 space-y-2.5 ${
-                item.breached
-                  ? 'border-red-300 bg-red-50/60'
-                  : 'border-stone-200 bg-stone-50/70'
-              }`}
+              className={`space-y-2.5 ${idx > 0 ? 'md:pl-5' : ''}`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-xs font-semibold text-stone-700">
+                  <p className="text-xs font-medium text-stone-600">
                     {item.label}
                   </p>
-                  <p className="mt-0.5 font-mono-num text-xl font-bold text-stone-900">
+                  <p
+                    className={`mt-0.5 font-mono-num text-xl font-bold ${
+                      item.breached ? 'text-red-800' : 'text-stone-900'
+                    }`}
+                  >
                     {item.formattedValue}
                   </p>
                 </div>
 
                 <span
-                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${SEVERITY_BADGE_CLASS[item.severity]}`}
+                  className={`inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap ${SEVERITY_TEXT_CLASS[item.severity]}`}
                 >
                   <SeverityIcon severity={item.severity} />
                   <span>{item.severity}</span>
@@ -133,12 +134,12 @@ export const InstitutionalStabilityMonitor: React.FC<
               </div>
 
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[11px] font-mono-num text-stone-600">
-                  <span>Danger Threshold: {item.thresholdLabel}</span>
+                <div className="flex items-center justify-between text-[11px] font-mono-num text-stone-500">
+                  <span>Limit: {item.thresholdLabel}</span>
                   <span
                     className={
                       item.breached
-                        ? 'font-semibold text-red-800'
+                        ? 'font-semibold text-red-700'
                         : 'text-stone-600'
                     }
                   >
@@ -146,7 +147,7 @@ export const InstitutionalStabilityMonitor: React.FC<
                   </span>
                 </div>
                 <div
-                  className="h-2 w-full overflow-hidden rounded-full bg-stone-200"
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200"
                   role="progressbar"
                   aria-label={`${item.label} proximity to historical danger threshold`}
                   aria-valuenow={item.proximityPct}
@@ -166,7 +167,7 @@ export const InstitutionalStabilityMonitor: React.FC<
                   <button
                     type="button"
                     onClick={() => onTriggerEmergencyCheck(item.metricKey)}
-                    className="inline-flex items-center gap-1 rounded border border-red-300 bg-white px-2 py-0.5 font-semibold text-red-800 hover:bg-red-100"
+                    className="inline-flex items-center gap-1 rounded-md border border-red-300 bg-red-50 px-2.5 py-1 font-semibold text-red-800 hover:bg-red-100 whitespace-nowrap"
                   >
                     <ShieldAlert className="h-3 w-3" aria-hidden="true" />
                     <span>
@@ -183,7 +184,7 @@ export const InstitutionalStabilityMonitor: React.FC<
       </div>
 
       {latestResolution && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3 text-xs text-stone-600">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#EFECE4] pt-3 text-xs text-stone-600">
           <span>
             <strong className="text-stone-800">
               Last Emergency Response (Month{' '}
@@ -196,7 +197,7 @@ export const InstitutionalStabilityMonitor: React.FC<
           </span>
           <span className="font-mono-num text-stone-500">
             Post-action reading: {latestResolution.resolvedValueLabel}
-            {latestResolution.stillBreached ? ' (Watch Ongoing)' : ' (Stabilized)'}
+            {latestResolution.stillBreached ? ' · Watch Ongoing' : ' · Stabilized'}
           </span>
         </div>
       )}

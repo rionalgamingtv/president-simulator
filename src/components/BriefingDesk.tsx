@@ -295,156 +295,82 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
   };
 
   return (
-    <main className="mx-auto max-w-[1320px] px-6 py-7 space-y-6">
-      {/* Executive Telemetry Strip */}
+    <main className="mx-auto max-w-[1340px] px-4 sm:px-6 py-7 space-y-6">
+      {/* Executive Masthead, KPI Ledger & Tools Bar */}
       <section
         aria-label="Administration summary metrics"
-        className="rounded-xl border border-stone-200 bg-white p-5"
+        className="rounded-xl border border-[#E4DFD5] bg-white overflow-hidden"
       >
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 pb-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-stone-600">
-            <span className="font-semibold text-[#132238]">
+        {/* Top Masthead Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFECE4] px-5 py-4">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-stone-600">
+            <span className="font-display text-base font-bold text-[#0F1F38]">
               President {profile.name}
             </span>
+            <span className="text-stone-300" aria-hidden="true">|</span>
             <span
-              className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-semibold ${partyMeta.badgeClass}`}
+              className={`font-mono-num text-[11px] font-semibold uppercase tracking-wide ${
+                profile.party === 'democratic'
+                  ? 'text-blue-800'
+                  : profile.party === 'republican'
+                  ? 'text-red-800'
+                  : 'text-[#A67C2E]'
+              }`}
             >
               {partyMeta.shortCode} · {partyMeta.label}
             </span>
-            <span aria-hidden="true">·</span>
-            <span>{scenarioTitle}</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-semibold text-[#132238]">
+            <span className="text-stone-300" aria-hidden="true">·</span>
+            <span className="text-stone-700">{scenarioTitle}</span>
+            <span className="text-stone-300" aria-hidden="true">·</span>
+            <span className="font-semibold text-[#0F1F38]">
               {profile.gameDifficulty === 'easy'
                 ? 'Easy'
                 : profile.gameDifficulty === 'hard'
                 ? 'Hard'
                 : 'Medium'}
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono-num">
-              Month {String(currentMonth).padStart(2, '0')} of{' '}
-              {profile.termLength}
+            <span className="text-stone-300" aria-hidden="true">·</span>
+            <span className="font-mono-num text-stone-700">
+              Month {String(currentMonth).padStart(2, '0')} / {profile.termLength}
             </span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono-num">
+            <span className="text-stone-300" aria-hidden="true">·</span>
+            <span className="font-mono-num text-stone-700">
               {calendarInfo.fullDate}
             </span>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('military')}
-              className="inline-flex items-center gap-1 font-mono-num font-semibold text-[#132238] hover:underline"
-            >
-              <Shield className="h-3 w-3" aria-hidden="true" />
-              <span>
-                DEFCON {military.defconLevel} · Threat {military.intelThreatLevel}
-              </span>
-            </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={onOpenStateOfTheUnion}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#132238]/25 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-[#132238] hover:bg-stone-100 whitespace-nowrap"
+              onClick={() => onNavigateTab('military')}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-mono-num font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                military.defconLevel <= 2
+                  ? 'border-red-300 bg-red-50 text-red-800 hover:bg-red-100'
+                  : 'border-[#E4DFD5] bg-[#FAF8F4] text-[#0F1F38] hover:border-[#0F1F38]/30'
+              }`}
             >
-              <Landmark className="h-3.5 w-3.5" aria-hidden="true" />
+              <Shield className="h-3.5 w-3.5 text-[#A67C2E]" aria-hidden="true" />
               <span>
-                {sotuDeliveredThisYear
-                  ? `Year ${currentYearNumber} SOTU Delivered`
-                  : `State of the Union (Y${currentYearNumber})`}
+                DEFCON {military.defconLevel} · {military.intelThreatLevel}
               </span>
             </button>
-            <button
-              type="button"
-              onClick={onOpenCapitolWhip}
-              className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-50 whitespace-nowrap"
-            >
-              <Gavel className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {whipUsedThisMonth ? 'Hill Whip Used' : 'Whip Capitol Votes'}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenBudgetNegotiator}
-              className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-50 whitespace-nowrap"
-            >
-              <Coins className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>
-                {lastBudgetMonth !== null && currentMonth - lastBudgetMonth < 6
-                  ? `Budget M${lastBudgetMonth + 6}`
-                  : 'Federal Budget'}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowExecutiveOrdersModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#132238]/25 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-[#132238] hover:bg-stone-100 whitespace-nowrap"
-            >
-              <ScrollText className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Executive Orders ({executiveOrdersCount})</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenExecutivePowersHub}
-              className="inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 hover:bg-amber-100 whitespace-nowrap"
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Executive Powers (250)</span>
-            </button>
-            {onOpenSupremeCourt && (
-              <button
-                type="button"
-                onClick={onOpenSupremeCourt}
-                className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-50 whitespace-nowrap"
-              >
-                <Scale className="h-3.5 w-3.5 text-[#132238]" aria-hidden="true" />
-                <span>Supreme Court</span>
-              </button>
-            )}
-            {onOpenTradePolicy && (
-              <button
-                type="button"
-                onClick={onOpenTradePolicy}
-                className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-50 whitespace-nowrap"
-              >
-                <Ship className="h-3.5 w-3.5 text-[#132238]" aria-hidden="true" />
-                <span>Trade &amp; Tariffs</span>
-              </button>
-            )}
-            {onOpenWhiteHouseTours && (
-              <button
-                type="button"
-                onClick={onOpenWhiteHouseTours}
-                className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-800 hover:bg-stone-50 whitespace-nowrap"
-              >
-                <Users className="h-3.5 w-3.5 text-[#132238]" aria-hidden="true" />
-                <span>
-                  {lastTourMonth === currentMonth
-                    ? `Tour Hosted (M${currentMonth})`
-                    : 'White House Tours'}
-                </span>
-              </button>
-            )}
             <button
               type="button"
               onClick={onToggleMute}
               aria-label={muted ? 'Unmute desk audio' : 'Mute desk audio'}
-              className="inline-flex items-center gap-1.5 rounded-md border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-600 hover:bg-stone-50"
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4DFD5] bg-white px-2.5 py-1 text-xs font-medium text-stone-600 hover:bg-[#FAF8F4] whitespace-nowrap shrink-0"
             >
               {muted ? (
                 <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
                 <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              <span>{muted ? 'Audio Muted' : 'Audio On'}</span>
+              <span>{muted ? 'Muted' : 'Audio'}</span>
             </button>
             <button
               type="button"
               onClick={onOpenResign}
-              className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800 hover:bg-red-100"
+              className="inline-flex items-center gap-1.5 rounded-md border border-red-200 bg-red-50/70 px-2.5 py-1 text-xs font-semibold text-red-800 hover:bg-red-100 whitespace-nowrap shrink-0"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Resign</span>
@@ -452,13 +378,16 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
           </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-          <div>
-            <span className="block text-xs text-stone-500">Public Approval</span>
+        {/* 6-Column Vertical-Divider KPI Ledger */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 lg:divide-x divide-[#EFECE4]">
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              Public Approval
+            </span>
             <div className="mt-1 flex items-baseline gap-2">
               <span
-                className={`font-mono-num text-xl font-semibold ${
-                  metrics.approval < 5 ? 'text-red-700' : 'text-stone-900'
+                className={`font-mono-num text-xl font-bold ${
+                  metrics.approval < 5 ? 'text-red-700' : 'text-[#0F1F38]'
                 }`}
               >
                 {metrics.approval.toFixed(1)}%
@@ -469,10 +398,12 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
             </div>
           </div>
 
-          <div>
-            <span className="block text-xs text-stone-500">Congress Support</span>
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              Congress Support
+            </span>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono-num text-xl font-semibold text-stone-900">
+              <span className="font-mono-num text-xl font-bold text-[#0F1F38]">
                 {metrics.congressSupport.toFixed(1)}%
               </span>
               {latestOutcome && (
@@ -481,10 +412,12 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
             </div>
           </div>
 
-          <div>
-            <span className="block text-xs text-stone-500">GDP Growth</span>
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              GDP Growth
+            </span>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono-num text-xl font-semibold text-stone-900">
+              <span className="font-mono-num text-xl font-bold text-[#0F1F38]">
                 {metrics.gdpGrowth.toFixed(1)}%
               </span>
               {latestOutcome && (
@@ -493,10 +426,12 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
             </div>
           </div>
 
-          <div>
-            <span className="block text-xs text-stone-500">Inflation (CPI)</span>
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              Inflation (CPI)
+            </span>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono-num text-xl font-semibold text-stone-900">
+              <span className="font-mono-num text-xl font-bold text-[#0F1F38]">
                 {metrics.inflation.toFixed(1)}%
               </span>
               {latestOutcome && (
@@ -508,10 +443,12 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
             </div>
           </div>
 
-          <div>
-            <span className="block text-xs text-stone-500">Unemployment</span>
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              Unemployment
+            </span>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono-num text-xl font-semibold text-stone-900">
+              <span className="font-mono-num text-xl font-bold text-[#0F1F38]">
                 {metrics.unemployment.toFixed(1)}%
               </span>
               {latestOutcome && (
@@ -523,73 +460,135 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
             </div>
           </div>
 
-          <div>
-            <span className="block text-xs text-stone-500">
+          <div className="px-5 py-4">
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               Fed Rate · Congress
             </span>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="font-mono-num text-xl font-semibold text-stone-900">
+              <span className="font-mono-num text-xl font-bold text-[#0F1F38]">
                 {institutions.fedFundsRate.toFixed(2)}%
               </span>
-              <span className="font-mono-num text-xs text-stone-500">
+              <span className="font-mono-num text-xs font-medium text-stone-500">
                 {metrics.houseSeats}H / {metrics.senateSeats}S
               </span>
             </div>
           </div>
         </div>
 
-        {onToggleSecretServiceProtection && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-3.5">
-            <div className="flex items-start gap-2.5">
-              <ShieldCheck
-                className={`mt-0.5 h-4 w-4 shrink-0 ${
-                  secretServiceProtection
-                    ? 'text-emerald-700'
-                    : 'text-stone-400'
-                }`}
-                aria-hidden="true"
-              />
-              <div>
-                <p className="text-xs font-semibold text-stone-900">
-                  Secret Service Protection{' '}
-                  <span
-                    className={`font-mono-num ${
-                      secretServiceProtection
-                        ? 'text-emerald-800'
-                        : 'text-stone-500'
-                    }`}
-                  >
-                    · {secretServiceProtection ? 'ON' : 'OFF'}
-                  </span>
-                </p>
-                <p className="text-[11px] text-stone-600">
-                  Allocates protective budget (+$0.01T / $10B per activation &amp;
-                  summit) to cut Assassination Attempt and Kidnapping security
-                  event probability by 75% during Diplomatic Summits.
-                </p>
-              </div>
-            </div>
+        {/* Grouped Executive Desk Tools & Secret Service Posture */}
+        <div className="border-t border-[#EFECE4] bg-[#FAF8F4] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onOpenStateOfTheUnion}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4DFD5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F1F38] hover:border-[#0F1F38]/40 whitespace-nowrap shrink-0"
+            >
+              <Landmark className="h-3.5 w-3.5 text-[#A67C2E]" aria-hidden="true" />
+              <span>
+                {sotuDeliveredThisYear
+                  ? `Year ${currentYearNumber} SOTU Delivered`
+                  : `State of the Union (Y${currentYearNumber})`}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCapitolWhip}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4DFD5] bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 hover:border-[#0F1F38]/40 whitespace-nowrap shrink-0"
+            >
+              <Gavel className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
+              <span>
+                {whipUsedThisMonth ? 'Hill Whip Used' : 'Whip Capitol Votes'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenBudgetNegotiator}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4DFD5] bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 hover:border-[#0F1F38]/40 whitespace-nowrap shrink-0"
+            >
+              <Coins className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
+              <span>
+                {lastBudgetMonth !== null && currentMonth - lastBudgetMonth < 6
+                  ? `Budget M${lastBudgetMonth + 6}`
+                  : 'Federal Budget'}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowExecutiveOrdersModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E4DFD5] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F1F38] hover:border-[#0F1F38]/40 whitespace-nowrap shrink-0"
+            >
+              <ScrollText className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
+              <span>Executive Orders ({executiveOrdersCount})</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenExecutivePowersHub}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#A67C2E]/40 bg-[#FBF5E8] px-2.5 py-1.5 text-xs font-semibold text-[#7A591B] hover:bg-[#F5E9CE] whitespace-nowrap shrink-0"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#A67C2E]" aria-hidden="true" />
+              <span>Executive Powers (250)</span>
+            </button>
+            {onOpenSupremeCourt && (
+              <button
+                type="button"
+                onClick={onOpenSupremeCourt}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E4DFD5] bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 hover:border-[#0F1F38]/40 whitespace-nowrap shrink-0"
+              >
+                <Scale className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
+                <span>Supreme Court</span>
+              </button>
+            )}
+            {onOpenTradePolicy && (
+              <button
+                type="button"
+                onClick={onOpenTradePolicy}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E4DFD5] bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 hover:border-[#0F1F38]/40 whitespace-nowrap shrink-0"
+              >
+                <Ship className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
+                <span>Trade &amp; Tariffs</span>
+              </button>
+            )}
+            {onOpenWhiteHouseTours && (
+              <button
+                type="button"
+                onClick={onOpenWhiteHouseTours}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#E4DFD5] bg-white px-2.5 py-1.5 text-xs font-semibold text-stone-800 hover:border-[#0F1F38]/40 whitespace-nowrap shrink-0"
+              >
+                <Users className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
+                <span>
+                  {lastTourMonth === currentMonth
+                    ? `Tour Hosted (M${currentMonth})`
+                    : 'White House Tours'}
+                </span>
+              </button>
+            )}
+          </div>
 
+          {onToggleSecretServiceProtection && (
             <button
               type="button"
               role="switch"
               aria-checked={secretServiceProtection}
+              title="Allocates protective budget (+$0.01T / $10B per activation & summit) to cut Assassination Attempt and Kidnapping security event probability by 75% during Diplomatic Summits."
               onClick={onToggleSecretServiceProtection}
-              className={`inline-flex items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                 secretServiceProtection
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
-                  : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
+                  : 'border-[#E4DFD5] bg-white text-stone-700 hover:border-[#0F1F38]/40'
               }`}
             >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <ShieldCheck
+                className={`h-3.5 w-3.5 ${
+                  secretServiceProtection ? 'text-emerald-700' : 'text-stone-400'
+                }`}
+                aria-hidden="true"
+              />
               <span>
-                {secretServiceProtection
-                  ? 'Protection Active (ON)'
-                  : 'Enable Protection (OFF)'}
+                Secret Service: {secretServiceProtection ? 'ON (-75% Risk)' : 'OFF'}
               </span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </section>
 
       {/* Institutional Stability Monitor */}
@@ -844,26 +843,26 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
       {topHeadlines.length > 0 && (
         <section
           aria-label="Latest news wire headlines"
-          className="rounded-xl border border-stone-200 bg-white p-5"
+          className="rounded-xl border border-[#E4DFD5] bg-white overflow-hidden"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-stone-100 pb-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-stone-700">
-              <Newspaper className="h-3.5 w-3.5 text-[#132238]" aria-hidden="true" />
+          <div className="flex items-center justify-between gap-3 border-b border-[#EFECE4] px-5 py-3">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#A67C2E]">
+              <Newspaper className="h-3.5 w-3.5 text-[#0F1F38]" aria-hidden="true" />
               <span>Latest News Wire</span>
             </div>
             <button
               type="button"
               onClick={() => onNavigateTab('news')}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#132238] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F1F38] hover:underline whitespace-nowrap shrink-0"
             >
               <span>All Headlines &amp; Polls</span>
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
             </button>
           </div>
 
-          <div className="mt-3.5 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#EFECE4]">
             {topHeadlines.map((item) => (
-              <div key={item.id} className="space-y-1">
+              <div key={item.id} className="px-5 py-3.5 space-y-1">
                 <p className="text-[11px] font-medium text-stone-500">
                   {item.outlet} · <span className="capitalize">{item.category}</span>
                 </p>
@@ -896,15 +895,15 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
         {/* Left Column: Fallout & Monthly Briefing */}
         <section className="lg:col-span-6 space-y-6">
-          <div className="rounded-xl border border-stone-200 bg-white p-6 md:p-7">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 pb-4">
-              <div className="flex items-center gap-1 rounded-lg bg-stone-100 p-1">
+          <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 md:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFECE4] pb-4">
+              <div className="flex items-center gap-1 rounded-lg bg-[#F5F2EB] p-1">
                 <button
                   type="button"
                   onClick={() => setBriefingFocus('briefing')}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                     briefingFocus === 'briefing'
-                      ? 'bg-white text-[#132238] shadow-sm'
+                      ? 'bg-white text-[#0F1F38] shadow-sm'
                       : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
@@ -917,7 +916,7 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                     onClick={() => setBriefingFocus('fallout')}
                     className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                       briefingFocus === 'fallout'
-                        ? 'bg-white text-[#132238] shadow-sm'
+                        ? 'bg-white text-[#0F1F38] shadow-sm'
                         : 'text-stone-600 hover:text-stone-900'
                     }`}
                   >
@@ -927,7 +926,7 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                 )}
               </div>
 
-              <span className="text-xs font-medium text-stone-500">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
                 {briefingFocus === 'fallout' && latestOutcome
                   ? latestOutcome.newspaperOutlet
                   : 'Executive Intelligence Dossier'}
@@ -936,11 +935,11 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
 
             {briefingFocus === 'fallout' && latestOutcome ? (
               <div className="mt-5 space-y-5">
-                <div className="border-b border-stone-200 pb-4">
-                  <p className="text-xs font-medium text-stone-500">
+                <div className="border-b border-[#EFECE4] pb-4">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
                     Press Coverage · Month {latestOutcome.month}
                   </p>
-                  <h2 className="mt-1.5 font-display text-2xl font-bold leading-snug text-stone-900">
+                  <h2 className="mt-1.5 font-display text-2xl font-bold leading-snug text-[#0F1F38]">
                     {latestOutcome.newspaperHeadline}
                   </h2>
                   <p className="mt-1.5 text-sm font-medium text-stone-600">
@@ -952,16 +951,13 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                   {latestOutcome.outcomeNarrative}
                 </div>
 
-                <div className="space-y-3 border-t border-stone-200 pt-4">
-                  <h3 className="text-xs font-semibold text-stone-500">
+                <div className="space-y-3 border-t border-[#EFECE4] pt-4">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
                     Institutional &amp; Political Reactions
                   </h3>
-                  <div className="space-y-2.5">
+                  <div className="divide-y divide-[#EFECE4] rounded-lg border border-[#EFECE4] bg-[#FAF8F4]">
                     {latestOutcome.advisorReactions.map((rx, idx) => (
-                      <div
-                        key={idx}
-                        className="rounded-lg border border-stone-200 bg-stone-50 p-3.5"
-                      >
+                      <div key={idx} className="p-3.5">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                           <span className="font-semibold text-stone-900">
                             {rx.speaker} ·{' '}
@@ -970,7 +966,7 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                             </span>
                           </span>
                           <span
-                            className={`font-medium capitalize ${
+                            className={`font-semibold capitalize ${
                               rx.stance === 'supportive'
                                 ? 'text-emerald-700'
                                 : rx.stance === 'critical'
@@ -993,7 +989,7 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                   <button
                     type="button"
                     onClick={() => setBriefingFocus('briefing')}
-                    className="rounded-lg bg-[#132238] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E3557]"
+                    className="rounded-lg bg-[#0F1F38] px-4 py-2 text-xs font-semibold text-white hover:bg-[#193055]"
                   >
                     Read Month {currentMonth} Briefing
                   </button>
@@ -1002,10 +998,10 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
             ) : (
               <div className="mt-5 space-y-5">
                 <div>
-                  <p className="text-xs font-medium text-stone-500">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
                     Presidential Daily Briefing · Month {currentMonth}
                   </p>
-                  <h2 className="mt-1.5 font-display text-2xl font-bold leading-snug text-stone-900">
+                  <h2 className="mt-1.5 font-display text-2xl font-bold leading-snug text-[#0F1F38]">
                     {briefing.title}
                   </h2>
                   <p className="mt-3 text-sm leading-relaxed text-stone-700">
@@ -1013,9 +1009,9 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 border-t border-stone-200 pt-4">
-                  <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
-                    <h3 className="text-xs font-semibold text-stone-500">
+                <div className="divide-y divide-[#EFECE4] border-t border-[#EFECE4]">
+                  <div className="py-4">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
                       Domestic &amp; Legislative Front
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-stone-800">
@@ -1023,8 +1019,8 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                     </p>
                   </div>
 
-                  <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
-                    <h3 className="text-xs font-semibold text-stone-500">
+                  <div className="py-4">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
                       Macroeconomic &amp; Treasury Desk
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-stone-800">
@@ -1032,8 +1028,8 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                     </p>
                   </div>
 
-                  <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
-                    <h3 className="text-xs font-semibold text-stone-500">
+                  <div className="py-4">
+                    <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
                       Foreign &amp; National Security
                     </h3>
                     <p className="mt-1 text-sm leading-relaxed text-stone-800">
@@ -1042,11 +1038,11 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-4">
-                  <h3 className="text-xs font-semibold text-amber-900">
+                <div className="rounded-lg border border-[#A67C2E]/35 bg-[#FBF6EA] p-4">
+                  <h3 className="text-[11px] font-semibold uppercase tracking-wider text-[#8A641E]">
                     Decision Point
                   </h3>
-                  <p className="mt-1 text-sm leading-relaxed text-amber-950">
+                  <p className="mt-1 text-sm leading-relaxed text-stone-900">
                     {briefing.urgentDilemma}
                   </p>
                 </div>
@@ -1068,14 +1064,14 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
         <section className="lg:col-span-6 space-y-6">
           <form
             onSubmit={handleSubmit}
-            className="rounded-xl border border-stone-200 bg-white p-6 md:p-7 space-y-5"
+            className="rounded-xl border border-[#E4DFD5] bg-white p-6 md:p-7 space-y-5"
           >
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-stone-200 pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#EFECE4] pb-4">
               <div>
-                <p className="text-xs font-medium text-stone-500">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A67C2E]">
                   Executive Decision Desk
                 </p>
-                <h2 className="mt-1 font-display text-xl font-semibold text-stone-900">
+                <h2 className="mt-1 font-display text-xl font-bold text-[#0F1F38]">
                   Write your Month {currentMonth} policy &amp; address
                 </h2>
               </div>
@@ -1084,7 +1080,7 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowExecutiveOrdersModal(true)}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#132238]/25 bg-stone-50 px-2.5 py-1 text-xs font-semibold text-[#132238] hover:bg-stone-100"
+                  className="inline-flex items-center gap-1 rounded-md border border-[#E4DFD5] bg-[#FAF8F4] px-2.5 py-1 text-xs font-semibold text-[#0F1F38] hover:border-[#0F1F38]/40"
                 >
                   <ScrollText className="h-3 w-3" aria-hidden="true" />
                   <span>Executive Orders ({executiveOrdersCount})</span>
@@ -1092,14 +1088,14 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('cabinet')}
-                  className="rounded-md border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50"
+                  className="rounded-md border border-[#E4DFD5] px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-[#FAF8F4]"
                 >
                   Consult Cabinet
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigateTab('military')}
-                  className="rounded-md border border-stone-200 px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-stone-50"
+                  className="rounded-md border border-[#E4DFD5] px-2.5 py-1 text-xs font-medium text-stone-700 hover:bg-[#FAF8F4]"
                 >
                   Military Orders
                 </button>
@@ -1126,8 +1122,8 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                       }}
                       className={`rounded-lg border p-3 text-left transition-colors disabled:opacity-50 ${
                         isDrafted
-                          ? 'border-[#132238] bg-white ring-1 ring-[#132238]/20'
-                          : 'border-stone-200 bg-stone-50 hover:border-[#132238] hover:bg-white'
+                          ? 'border-[#0F1F38] bg-white ring-1 ring-[#0F1F38]/20'
+                          : 'border-[#E4DFD5] bg-[#FAF8F4] hover:border-[#0F1F38] hover:bg-white'
                       }`}
                     >
                       <p className="text-xs font-medium text-stone-500 truncate">
@@ -1221,22 +1217,22 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
                         onChangeSpeechDraft(preset.speechDraft);
                       }
                     }}
-                    className="rounded-lg border border-stone-200 bg-white p-2.5 text-left transition-colors hover:border-[#132238] disabled:opacity-50"
+                    className="rounded-lg border border-[#E4DFD5] bg-white p-2.5 text-left transition-colors hover:border-[#0F1F38] disabled:opacity-50"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-stone-900">
                         {preset.title}
                       </span>
                       <span
-                        className={`shrink-0 rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+                        className={`shrink-0 text-[10px] font-semibold ${
                           preset.riskLevel === 'High Controversy'
-                            ? 'border-red-200 bg-red-50 text-red-700'
+                            ? 'text-red-700'
                             : preset.riskLevel === 'Mixed Reaction'
-                            ? 'border-amber-200 bg-amber-50 text-amber-800'
-                            : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                            ? 'text-[#A67C2E]'
+                            : 'text-emerald-700'
                         }`}
                       >
-                        {preset.riskLevel}
+                        · {preset.riskLevel}
                       </span>
                     </div>
                   </button>
@@ -1380,7 +1376,7 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-stone-200 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EFECE4] pt-4">
               <span className="text-xs text-stone-500">
                 {currentMonth === 24 && profile.termLength === 48
                   ? 'Note: Midterm congressional elections occur after this month.'
@@ -1392,7 +1388,7 @@ export const BriefingDesk: React.FC<BriefingDeskProps> = ({
               <button
                 type="submit"
                 disabled={isSimulating || !canSubmitTurn}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#132238] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E3557] disabled:opacity-50 whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#0F1F38] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#193055] disabled:opacity-50 whitespace-nowrap shrink-0"
               >
                 {isSimulating ? (
                   <>

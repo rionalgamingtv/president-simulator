@@ -27,8 +27,8 @@ function MiniTrendChart({
   strokeColor: string;
 }) {
   const width = 380;
-  const height = 130;
-  const padX = 28;
+  const height = 134;
+  const padX = 32;
   const padY = 18;
 
   const vals = values.map((v) => v.val);
@@ -57,13 +57,32 @@ function MiniTrendChart({
     )
     .join(' ');
 
+  const areaD =
+    points.length > 1
+      ? `${pathD} L ${points[points.length - 1].x.toFixed(1)} ${(
+          height - padY
+        ).toFixed(1)} L ${points[0].x.toFixed(1)} ${(height - padY).toFixed(
+          1
+        )} Z`
+      : '';
+
+  const gradId = `ledger-area-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   const latest = values[values.length - 1]?.val ?? 0;
+  const startVal = values[0]?.val ?? 0;
+  const netDelta = latest - startVal;
 
   return (
-    <div className="rounded-xl border border-stone-200 bg-white p-5">
+    <div className="rounded-xl border border-[#E4DFD5] bg-[#FAF8F4] p-5">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-semibold text-stone-900">{title}</h3>
-        <span className="font-mono-num text-lg font-semibold text-stone-900">
+        <div>
+          <h3 className="text-sm font-semibold text-stone-900">{title}</h3>
+          <p className="font-mono-num text-[11px] text-stone-500">
+            Net since Inauguration: {netDelta >= 0 ? '+' : ''}
+            {netDelta.toFixed(1)}
+            {unit}
+          </p>
+        </div>
+        <span className="font-mono-num text-xl font-bold text-[#0F1F38]">
           {latest.toFixed(1)}
           {unit}
         </span>
@@ -75,12 +94,27 @@ function MiniTrendChart({
         role="img"
         aria-label={`${title} trend chart`}
       >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={strokeColor} stopOpacity="0.18" />
+            <stop offset="100%" stopColor={strokeColor} stopOpacity="0" />
+          </linearGradient>
+        </defs>
         <line
           x1={padX}
           y1={height - padY}
           x2={width - padX}
           y2={height - padY}
-          stroke="#E7E5E4"
+          stroke="#E4DFD5"
+          strokeWidth="1"
+        />
+        <line
+          x1={padX}
+          y1={height / 2}
+          x2={width - padX}
+          y2={height / 2}
+          stroke="#EFECE4"
+          strokeDasharray="3 3"
           strokeWidth="1"
         />
         <line
@@ -88,15 +122,16 @@ function MiniTrendChart({
           y1={padY}
           x2={width - padX}
           y2={padY}
-          stroke="#F5F5F4"
+          stroke="#EFECE4"
           strokeWidth="1"
         />
+        {areaD && <path d={areaD} fill={`url(#${gradId})`} />}
         {points.length > 1 && (
           <path
             d={pathD}
             fill="none"
             stroke={strokeColor}
-            strokeWidth="2.5"
+            strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -106,12 +141,14 @@ function MiniTrendChart({
             key={idx}
             cx={p.x}
             cy={p.y}
-            r={idx === points.length - 1 ? 4 : 2.5}
-            fill={strokeColor}
+            r={idx === points.length - 1 ? 4 : 2.3}
+            fill={idx === points.length - 1 ? '#FFFFFF' : strokeColor}
+            stroke={strokeColor}
+            strokeWidth={idx === points.length - 1 ? 2 : 0}
           />
         ))}
         <text
-          x={padX - 4}
+          x={padX - 5}
           y={padY + 4}
           textAnchor="end"
           fontSize="10"
@@ -121,7 +158,7 @@ function MiniTrendChart({
           {maxV.toFixed(1)}
         </text>
         <text
-          x={padX - 4}
+          x={padX - 5}
           y={height - padY}
           textAnchor="end"
           fontSize="10"
@@ -134,7 +171,7 @@ function MiniTrendChart({
 
       <div className="mt-1 flex justify-between text-[11px] text-stone-500 font-mono-num">
         <span>
-          Start: {values[0]?.val.toFixed(1)}
+          Start: {startVal.toFixed(1)}
           {unit}
         </span>
         <span>{values.length - 1} months elapsed</span>
@@ -173,9 +210,9 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
   };
 
   return (
-    <main className="mx-auto max-w-[1320px] px-6 py-7 space-y-6">
-      <section className="rounded-xl border border-stone-200 bg-white p-6">
-        <p className="text-xs font-medium text-stone-500">
+    <main className="mx-auto max-w-[1340px] px-6 py-7 space-y-6">
+      <section className="rounded-xl border border-[#E4DFD5] bg-white p-6">
+        <p className="text-xs font-medium text-[#A67C2E]">
           Macroeconomic &amp; Fiscal Indicators
         </p>
         <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
@@ -187,7 +224,7 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
             title="Presidential Approval Rating"
             unit="%"
             values={buildSeries((m) => m.approval)}
-            strokeColor="#132238"
+            strokeColor="#0F1F38"
           />
           <MiniTrendChart
             title="Annualized Real GDP Growth"
@@ -211,9 +248,9 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
       </section>
 
       <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-xl border border-stone-200 bg-white p-6 space-y-5">
+        <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 space-y-5">
           <div>
-            <p className="text-xs font-medium text-stone-500">
+            <p className="text-xs font-medium text-[#A67C2E]">
               Capitol Hill Balance
             </p>
             <h3 className="mt-1 font-display text-xl font-semibold text-stone-900">
@@ -231,13 +268,13 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
                   {metrics.houseSeats} / 435
                 </span>
               </div>
-              <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-stone-200">
+              <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-stone-200">
                 <div
-                  className="h-full bg-[#132238] transition-all"
+                  className="h-full bg-[#0F1F38] transition-all"
                   style={{ width: `${Math.min(100, Math.max(0, housePct))}%` }}
                 />
               </div>
-              <p className="mt-1 text-xs text-stone-500">
+              <p className="mt-1.5 text-xs text-stone-500">
                 {(() => {
                   const partyMeta = getPartyMeta(
                     careerState.profile.party,
@@ -263,15 +300,15 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
                   {metrics.senateSeats} / 100
                 </span>
               </div>
-              <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-stone-200">
+              <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-stone-200">
                 <div
-                  className="h-full bg-[#132238] transition-all"
+                  className="h-full bg-[#0F1F38] transition-all"
                   style={{
                     width: `${Math.min(100, Math.max(0, senatePct))}%`,
                   }}
                 />
               </div>
-              <p className="mt-1 text-xs text-stone-500">
+              <p className="mt-1.5 text-xs text-stone-500">
                 {(() => {
                   const partyMeta = getPartyMeta(
                     careerState.profile.party,
@@ -292,9 +329,9 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
           </div>
         </div>
 
-        <div className="rounded-xl border border-stone-200 bg-white p-6 space-y-5">
+        <div className="rounded-xl border border-[#E4DFD5] bg-white p-6 space-y-5">
           <div>
-            <p className="text-xs font-medium text-stone-500">
+            <p className="text-xs font-medium text-[#A67C2E]">
               Sovereign &amp; Global Posture
             </p>
             <h3 className="mt-1 font-display text-xl font-semibold text-stone-900">
@@ -302,8 +339,8 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
             </h3>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 pt-1">
-            <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
+          <div className="grid grid-cols-2 gap-4 divide-x divide-[#EFECE4] pt-1">
+            <div className="pr-3">
               <span className="block text-xs text-stone-500">
                 Gross National Debt
               </span>
@@ -315,7 +352,7 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
               </span>
             </div>
 
-            <div className="rounded-lg border border-stone-200 bg-stone-50 p-4">
+            <div className="pl-5">
               <span className="block text-xs text-stone-500">
                 Diplomatic Standing
               </span>
@@ -335,10 +372,10 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
       </section>
 
       {/* Term Archive Section */}
-      <section className="rounded-xl border border-stone-200 bg-white p-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-4">
+      <section className="rounded-xl border border-[#E4DFD5] bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFECE4] pb-4">
           <div>
-            <p className="text-xs font-medium text-stone-500">
+            <p className="text-xs font-medium text-[#A67C2E]">
               Official Presidential Record
             </p>
             <h2 className="mt-1 font-display text-2xl font-semibold text-stone-900">
@@ -373,15 +410,12 @@ export const NationalLedger: React.FC<NationalLedgerProps> = ({
             statements, and newspaper headlines will appear here chronologically.
           </p>
         ) : (
-          <div className="mt-6 space-y-4">
+          <div className="mt-6 divide-y divide-[#EFECE4]">
             {[...history].reverse().map((entry) => (
-              <article
-                key={entry.month}
-                className="rounded-xl border border-stone-200 bg-stone-50 p-5 space-y-3"
-              >
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-stone-200 pb-3">
+              <article key={entry.month} className="py-5 first:pt-0 last:pb-0 space-y-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <span className="font-mono-num text-xs font-semibold text-stone-500">
+                    <span className="font-mono-num text-xs font-medium text-stone-500">
                       Month {String(entry.month).padStart(2, '0')} ·{' '}
                       {entry.outcome.newspaperOutlet}
                     </span>
